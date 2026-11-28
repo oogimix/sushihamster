@@ -68,7 +68,7 @@
   .card.video .play-overlay,
   .card.video .play-button,
   .card.video .video-thumb {
-    cursor: url('../asset/cursor/linopink.png'), pointer;
+    cursor: url('../asset/cursor/sushihamster-pink.png') 0 0, pointer;
   }
 }
 

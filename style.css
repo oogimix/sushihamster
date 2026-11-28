@@ -15,7 +15,7 @@ body {
   font-size: 16px;
   background-color: #eaffea;
   color: #003366;
-  cursor: url('asset/cursor/pastelpink.cur'), auto;
+  cursor: url('asset/cursor/sushihamster.png') 0 0, auto;
   position: relative;
   min-height: 100vh;
 }
@@ -39,7 +39,7 @@ p {
 a:hover {
   color: #cc66cc;
   text-shadow: 0 0 6px #f9a9f9, 0 0 12px #f2a9f2;
-  cursor: url('asset/cursor/linopink.png'), pointer;
+  cursor: url('asset/cursor/sushihamster-pink.png') 0 0, pointer;
 }
 
 h2 {
@@ -707,7 +707,7 @@ table.link-table td a:hover {
   outline: 1px solid #99ccff;
   box-shadow: 0 0 6px #66f, inset 0 0 4px #ccf;
 
-  cursor: url('asset/cursor/linopink.png'), pointer;
+  cursor: url('asset/cursor/sushihamster-pink.png') 0 0, pointer;
 }
 
 /* 投稿レイアウト：左画像・右テキスト */
@@ -1032,7 +1032,7 @@ table.link-table td a:hover {
 .lang-switch button:hover {
   animation: swayHover 4s ease-in-out infinite;
   transform: scale(1.15) rotate(0deg);
-  cursor: url('asset/cursor/linopink.png'), pointer;
+  cursor: url('asset/cursor/sushihamster-pink.png') 0 0, pointer;
 }
 
 .lang-switch button img {
