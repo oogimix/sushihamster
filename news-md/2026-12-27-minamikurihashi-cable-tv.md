@@ -10,7 +10,3 @@ summary: |
   - 🎥 VJ：OKAZU
   - 🎧 DJ：DJ YEW / inumoto / Nobnelius / よびだす会館 / sushihamster（oogimix & Linopink）/ kumorida（LIVE）/ 宇宙イキチガイ兄弟（宇宙将軍 & ツマー）/ 台北コーリング（smorky kao & yuki）/ 罪状不明（acmn & apricotsister）/ E.D（美女木GOT SOUL）
 ---
-
-浦和クニハウスにて「南栗橋ケーブルテレビ」に sushihamster 出演！
-
-oogimix & Linopink として参加します。年末の大団円パーティー、ぜひ来てね🎄📺
