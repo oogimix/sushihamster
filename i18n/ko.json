@@ -187,13 +187,9 @@
         "name": "THE HAMPSTER DANCE",
         "desc": "세계에서 가장 오래된 인터넷 밈 🐹 1997년부터."
       },
-      "bandcamp": {
-        "name": "oogimix Bandcamp",
-        "desc": "oogimix의 음악을 다운로드 및 스트리밍 가능."
-      },
-      "soundcloud": {
-        "name": "oogimix SoundCloud",
-        "desc": "oogimix의 곡과 DJ 믹스를 재생 가능."
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "oogimix의 음원・DJ 믹스・SNS는 여기서."
       },
       "watermaze": {
         "name": "Water Maze",

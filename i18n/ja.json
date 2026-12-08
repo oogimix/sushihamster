@@ -187,13 +187,9 @@
         "name": "THE HAMPSTER DANCE",
         "desc": "世界最古のインターネットミーム🐹since.1997"
       },
-      "bandcamp": {
-        "name": "oogimixのBandcamp",
-        "desc": "oogimixの楽曲をダウンロード・ストリーミングできる。"
-      },
-      "soundcloud": {
-        "name": "oogimixのSoundCloud",
-        "desc": "oogimixの楽曲やDJミックスを再生できる。"
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "oogimixの楽曲・DJミックス・SNSはこちらから。"
       },
       "watermaze": {
         "name": "Water Maze",

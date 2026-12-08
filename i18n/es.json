@@ -187,13 +187,9 @@
         "name": "THE HAMPSTER DANCE",
         "desc": "Uno de los memes más antiguos de Internet 🐹 desde 1997."
       },
-      "bandcamp": {
-        "name": "Bandcamp de oogimix",
-        "desc": "Descarga y streaming de la música de oogimix."
-      },
-      "soundcloud": {
-        "name": "SoundCloud de oogimix",
-        "desc": "Escucha las canciones y mezclas de DJ de oogimix."
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "Música, mezclas de DJ y redes de oogimix aquí."
       },
       "watermaze": {
         "name": "Water Maze",

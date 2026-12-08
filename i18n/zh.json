@@ -187,13 +187,9 @@
         "name": "THE HAMPSTER DANCE",
         "desc": "世界最早的网络迷因🐹 自1997年起"
       },
-      "bandcamp": {
-        "name": "oogimix 的 Bandcamp",
-        "desc": "可下载与串流播放 oogimix 的音乐作品。"
-      },
-      "soundcloud": {
-        "name": "oogimix 的 SoundCloud",
-        "desc": "可播放 oogimix 的音乐与 DJ 混音。"
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "oogimix 的音乐、DJ 混音与社交账号请看这里。"
       },
       "watermaze": {
         "name": "Water Maze",

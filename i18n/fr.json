@@ -187,13 +187,9 @@
         "name": "THE HAMPSTER DANCE",
         "desc": "Un des plus anciens mèmes internet 🐹 depuis 1997."
       },
-      "bandcamp": {
-        "name": "Bandcamp de oogimix",
-        "desc": "Téléchargez et écoutez en streaming les morceaux de oogimix."
-      },
-      "soundcloud": {
-        "name": "SoundCloud de oogimix",
-        "desc": "Écoutez les morceaux et mixes DJ de oogimix."
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "Musique, mixes DJ et réseaux de oogimix ici."
       },
       "watermaze": {
         "name": "Water Maze",
