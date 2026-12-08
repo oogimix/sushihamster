@@ -27,7 +27,8 @@
   },
   "news": {
     "latest": "Latest News",
-    "read_more": "Read more"
+    "read_more": "Read more",
+    "see_all": "≫ See all news"
   },
   "contact": {
     "prompt": "For bookings, media, production, or collabs 💌",

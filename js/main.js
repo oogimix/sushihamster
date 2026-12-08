@@ -148,10 +148,15 @@
         .map(filename => ({ filename, date: dateFromFilename(filename) }))
         .sort((a, b) => b.date - a.date);
 
+      // data-limit があれば新しい順にその件数だけ（トップページ用）
+      const limit = parseInt(container.dataset.limit, 10);
+      const targets = limit > 0 ? sorted.slice(0, limit) : sorted;
+
       const isUL = container.tagName.toLowerCase() === "ul";
       container.innerHTML = "";
 
-      for (const { filename, date } of sorted) {
+      // 記事を並列で取得（順番は維持）
+      const built = await Promise.all(targets.map(async ({ filename, date }) => {
         const url = `news/${filename}`;
         try {
           const html = await (await fetch(url + "?" + Date.now())).text();
@@ -197,6 +202,8 @@
             img.className = "news-thumb";
             img.src = thumb;
             img.alt = title;
+            img.loading = "lazy";
+            img.decoding = "async";
             post.appendChild(img);
           }
 
@@ -237,11 +244,13 @@
           const wrapper = document.createElement(isUL ? "li" : "div");
           if (!isUL) wrapper.className = "news-item";
           wrapper.appendChild(a);
-          container.appendChild(wrapper);
+          return wrapper;
         } catch (e) {
           console.error("🛑 記事取得失敗:", url, e);
+          return null;
         }
-      }
+      }));
+      built.forEach(w => w && container.appendChild(w));
 
       if (!container.children.length) {
         container.textContent = "記事が見つかりませんでした。";

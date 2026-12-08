@@ -27,7 +27,8 @@
   },
   "news": {
     "latest": "최신 소식",
-    "read_more": "자세히 보기"
+    "read_more": "자세히 보기",
+    "see_all": "≫ 모든 소식 보기"
   },
   "contact": {
     "prompt": "이벤트·미디어 출연, 제작·콜라보 문의 💌",
