@@ -202,6 +202,10 @@
       "soundcloud": {
         "name": "SoundCloud de oogimix",
         "desc": "Écoutez les morceaux et mixes DJ de oogimix."
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "Un groupe grunge venu de Jupiter. Musique, clips et dates de concerts ici."
       }
     }
   },

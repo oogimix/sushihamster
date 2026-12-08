@@ -202,6 +202,10 @@
       "soundcloud": {
         "name": "oogimix SoundCloud",
         "desc": "oogimix의 곡과 DJ 믹스를 재생 가능."
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "목성의 그런지 밴드. 음원・MV・라이브 정보는 여기서."
       }
     }
   },

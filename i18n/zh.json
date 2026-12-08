@@ -202,6 +202,10 @@
       "soundcloud": {
         "name": "oogimix 的 SoundCloud",
         "desc": "可播放 oogimix 的音乐与 DJ 混音。"
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "来自木星的垃圾摇滚乐队。音源、MV 与演出信息请看这里。"
       }
     }
   },

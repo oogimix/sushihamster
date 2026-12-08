@@ -202,6 +202,10 @@
       "soundcloud": {
         "name": "oogimixのSoundCloud",
         "desc": "oogimixの楽曲やDJミックスを再生できる。"
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "木星のグランジバンド。音源・MV・ライブ情報はこちらから。"
       }
     }
   },

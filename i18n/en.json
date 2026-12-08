@@ -202,6 +202,10 @@
       "soundcloud": {
         "name": "oogimix on SoundCloud",
         "desc": "Play oogimix's tracks and DJ mixes."
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "A grunge band from Jupiter. Music, MVs and live info here."
       }
     }
   },
