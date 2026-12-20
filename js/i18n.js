@@ -126,6 +126,7 @@
       button.setAttribute("aria-pressed", String(button.getAttribute("data-language") === lang));
     });
     markReady();
+    window.dispatchEvent(new Event("sushihamster:language"));
     return true;
   }
 

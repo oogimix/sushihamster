@@ -1,17 +1,13 @@
 function initShareButtons() {
-  const pageUrl = location.href;
-
-  // 記事タイトルを h2 から取得（title要素じゃない！）
-  const heading = document.querySelector(".news h2");
-  const articleTitle = heading ? heading.textContent.trim() : "sushihamsterのニュース";
-
-  const shareTitle = `${articleTitle} | sushihamsterのホームページ`;
-
   // Twitterでシェア
   const twitterBtn = document.querySelector("#twitter-share-btn");
   if (twitterBtn) {
     twitterBtn.addEventListener("click", (e) => {
       e.preventDefault();
+      const pageUrl = location.href;
+      const heading = document.querySelector(".news h2");
+      const articleTitle = heading?.textContent.trim() || "sushihamster";
+      const shareTitle = articleTitle + " | sushihamster";
       const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(pageUrl)}`;
       window.open(twitterUrl, "_blank", "noopener,noreferrer,width=550,height=420");
     });

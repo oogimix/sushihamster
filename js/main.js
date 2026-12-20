@@ -136,13 +136,27 @@
   }
 
   // ========= 一覧描画 =========
+  let newsRenderId = 0;
+  let activePage = "";
+  let pageRequestId = 0;
+
   async function renderNewsList() {
+    const renderId = ++newsRenderId;
     const container = document.querySelector(NEWS_LIST_SELECTOR);
     if (!container) return;
     container.textContent = "読み込み中...";
 
     try {
-      const files = await (await fetch(FILES_JSON + "?" + Date.now())).json();
+      const [files, translations] = await Promise.all([
+        fetch(FILES_JSON + "?" + Date.now()).then(response => {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        }),
+        window.newsLocale.load(),
+        window.__i18nReady
+      ]);
+      if (renderId !== newsRenderId || !container.isConnected) return;
+      const language = window.getCurrentLang();
       const sorted = files
         .filter(f => f.endsWith(".html"))
         .map(filename => ({ filename, date: dateFromFilename(filename) }))
@@ -162,6 +176,7 @@
           const html = await (await fetch(url + "?" + Date.now())).text();
           const doc = new DOMParser().parseFromString(html, "text/html");
 
+          window.newsLocale.apply(doc, filename, translations, language);
           const title = safeText(doc.querySelector("h2")) || filename;
           let dateText = fmtDate(date);
           const inDoc = safeText(doc.querySelector(".news-date"));
@@ -250,14 +265,15 @@
           return null;
         }
       }));
+      if (renderId !== newsRenderId || !container.isConnected) return;
       built.forEach(w => w && container.appendChild(w));
 
       if (!container.children.length) {
-        container.textContent = "記事が見つかりませんでした。";
+        container.textContent = window.newsLocale.label(25);
       }
     } catch (e) {
       console.error("🛑 files-html.json 取得失敗:", e);
-      container.textContent = "読み込みに失敗しました。";
+      if (renderId === newsRenderId) container.textContent = window.newsLocale.label(26);
     }
   }
 
@@ -268,17 +284,39 @@
     loadPage(page, push);
   }
 
+  function updateNewsLanguage() {
+    const container = document.getElementById(CONTENT_ID);
+    if (!activePage.startsWith("news/")) {
+      if (container.querySelector(NEWS_LIST_SELECTOR)) renderNewsList();
+      return;
+    }
+    const article = container.querySelector(".news");
+    if (!article) return;
+    const filename = activePage.split("/").pop();
+    Promise.all([window.newsLocale.load(), window.__i18nReady]).then(([translations]) => {
+      if (!article.isConnected || activePage.split("/").pop() !== filename) return;
+      window.newsLocale.apply(container, filename, translations);
+      article.querySelectorAll("[data-news-label]").forEach(el => {
+        el.textContent = window.newsLocale.label(Number(el.dataset.newsLabel));
+      });
+    });
+  }
+  window.addEventListener("sushihamster:language", updateNewsLanguage);
+
   function loadPage(page, pushState = true) {
+    const requestId = ++pageRequestId;
 
     fetch(`${page}?v=${Date.now()}`, { cache: "no-store" })
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
       .then(html => {
+        if (requestId !== pageRequestId) return;
         const container = document.getElementById(CONTENT_ID);
 
         // ★ フルHTMLでも body 中だけ抽出して差し込み
         const doc = new DOMParser().parseFromString(html, "text/html");
         const fragment = doc.body ? doc.body.innerHTML : html;
         container.innerHTML = fragment;
+        activePage = page;
 
         // ★ i18n: __i18nReady を待ってから適用
         if (window.__i18nReady) {
@@ -298,6 +336,7 @@
           renderNewsList();
         } else if (page.startsWith("news/") && page.endsWith(".html")) {
           const filename = page.split("/").pop();
+          updateNewsLanguage();
 
           let nav = document.querySelector(".news-nav");
           if (!nav) {
@@ -311,10 +350,12 @@
             .then(r => { if (!r.ok) throw new Error("files-html.json 取得失敗"); return r.json(); })
             .then(files => {
               const idx = files.indexOf(filename);
-              const mk = (file, text) => {
+              if (!nav.isConnected) return;
+              const mk = (file, label) => {
                 const a = document.createElement("a");
                 a.href = `#news/${file}`;
-                a.textContent = text;
+                a.dataset.newsLabel = label;
+                a.textContent = window.newsLocale.label(label);
                 return a;
               };
 
@@ -322,14 +363,15 @@
               if (idx !== -1) {
                 const prev = files[idx + 1];
                 const next = files[idx - 1];
-                nav.appendChild(prev ? mk(prev, "← 前の記事へ") : document.createElement("span"));
+                nav.appendChild(prev ? mk(prev, 16) : document.createElement("span"));
 
                 const back = document.createElement("a");
                 back.href = "#information.html";
-                back.textContent = "お知らせ一覧へ戻る";
+                back.dataset.newsLabel = 17;
+                back.textContent = window.newsLocale.label(17);
                 nav.appendChild(back);
 
-                nav.appendChild(next ? mk(next, "次の記事へ →") : document.createElement("span"));
+                nav.appendChild(next ? mk(next, 18) : document.createElement("span"));
               } else {
                 nav.textContent = "ナビゲーションを生成できませんでした。";
               }
@@ -355,6 +397,7 @@
         }
       })
       .catch(e => {
+        if (requestId !== pageRequestId) return;
         console.error("ページ読み込みエラー:", e);
         document.getElementById(CONTENT_ID).innerHTML = "<p>読み込みに失敗しました。</p>";
       });
