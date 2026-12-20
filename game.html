@@ -2,55 +2,61 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ゲームコーナー | sushihamster</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="style.css?v=game-room-20261220" />
+  <link rel="stylesheet" href="css/game.css?v=game-room-20261220" />
 </head>
 <body>
-  <div class="game-wrap">
-    <h2 data-i18n="game.title">🎮 ゲーム 🎮</h2>
-    <p class="game-subtitle" data-i18n="game.subtitle">sushihamsterのゲームで遊ぼう！</p>
-
-    <div class="game-grid">
-
-      <!-- にぎりっこ！ -->
-      <div class="game-card">
-        <div class="game-card-icon">🍱🐹</div>
-        <div class="game-card-body">
-          <h3 class="game-card-name" data-i18n="game.suika.name">にぎりっこ！</h3>
-          <p class="game-card-genre" data-i18n="game.suika.genre">パズル</p>
-          <p class="game-card-desc" data-i18n="game.suika.desc">
+  <section class="game-room" aria-labelledby="game-title">
+    <header class="game-room-header">
+      <h2 id="game-title" data-i18n="game.title">🎮 ゲーム 🎮</h2>
+      <p class="game-subtitle" data-i18n="game.subtitle">sushihamsterのゲームで遊ぼう！</p>
+    </header>
+    <ol class="game-list">
+      <li class="game-entry">
+        <div class="game-art game-art--merge" aria-hidden="true">
+          <span class="game-number">01</span>
+          <img class="merge-piece merge-piece--top" src="game/nigiriko/img/ebi.png" alt="" width="58" height="58" />
+          <img class="merge-piece merge-piece--left" src="game/nigiriko/img/salmon.png" alt="" width="58" height="58" />
+          <img class="merge-piece merge-piece--right" src="game/nigiriko/img/tamago.png" alt="" width="58" height="58" />
+        </div>
+        <div class="game-copy">
+          <h3 id="game-nigiriko" data-i18n="game.suika.name">にぎりっこ！</h3>
+          <p class="game-description" data-i18n="game.suika.desc">
             落として転がして鮨を合体！同じ鮨どうしをくっつけて進化させ、特上トロを目指そう♪
           </p>
-          <div class="game-card-platforms">
-            <span class="platform-badge" data-i18n="game.badge_pc">💻 PC</span>
-            <span class="platform-badge" data-i18n="game.badge_sp">📱 スマホ</span>
+          <div class="game-meta">
+            <span data-i18n="game.suika.genre">パズル</span>
+            <span data-i18n="game.badge_pc">💻 PC</span>
+            <span data-i18n="game.badge_sp">📱 スマホ</span>
           </div>
         </div>
-        <a class="game-play-btn" href="game/nigiriko/"
-           data-i18n="game.play_btn">🎮 あそぶ！</a>
-      </div>
-
-      <!-- すしポン！ -->
-      <div class="game-card">
-        <div class="game-card-icon">🍣🐹</div>
-        <div class="game-card-body">
-          <h3 class="game-card-name" data-i18n="game.puzzle.name">すしポン！</h3>
-          <p class="game-card-genre" data-i18n="game.puzzle.genre">パズル</p>
-          <p class="game-card-desc" data-i18n="game.puzzle.desc">
+        <a class="game-start" href="game/nigiriko/" aria-labelledby="game-play-nigiriko game-nigiriko">
+          <span id="game-play-nigiriko" data-i18n="game.play_btn">🎮 あそぶ！</span><span aria-hidden="true">›</span>
+        </a>
+      </li>
+      <li class="game-entry">
+        <div class="game-art game-art--match" aria-hidden="true">
+          <span class="game-number">02</span>
+          <img class="game-screen" src="asset/img/sushipon-gameplay.png" alt="" width="486" height="405" />
+        </div>
+        <div class="game-copy">
+          <h3 id="game-sushipon" data-i18n="game.puzzle.name">すしポン！</h3>
+          <p class="game-description" data-i18n="game.puzzle.desc">
             鮨パネルを入れ替えて3つ以上揃えよう！次々つながる連鎖が決まれば大得点♪
           </p>
-          <div class="game-card-platforms">
-            <span class="platform-badge" data-i18n="game.badge_pc">💻 PC</span>
-            <span class="platform-badge" data-i18n="game.badge_sp">📱 スマホ</span>
+          <div class="game-meta">
+            <span data-i18n="game.puzzle.genre">パズル</span>
+            <span data-i18n="game.badge_pc">💻 PC</span>
+            <span data-i18n="game.badge_sp">📱 スマホ</span>
           </div>
         </div>
-        <a class="game-play-btn" href="game/sushipon/"
-           data-i18n="game.play_btn">🎮 あそぶ！</a>
-      </div>
-
-    </div>
-  </div>
+        <a class="game-start" href="game/sushipon/" aria-labelledby="game-play-sushipon game-sushipon">
+          <span id="game-play-sushipon" data-i18n="game.play_btn">🎮 あそぶ！</span><span aria-hidden="true">›</span>
+        </a>
+      </li>
+    </ol>
+  </section>
 </body>
 </html>

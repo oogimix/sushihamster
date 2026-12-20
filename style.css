@@ -1,3 +1,7 @@
+:root {
+  --site-font: system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+}
+
 /* === 基本設定 === */
 html {
   -webkit-text-size-adjust: 100%;
@@ -11,7 +15,7 @@ html, body {
 }
 
 body {
-  font-family: "ＭＳ Ｐゴシック", Osaka, sans-serif;
+  font-family: var(--site-font);
   font-size: 16px;
   background-color: #eaffea;
   color: #003366;
@@ -29,7 +33,7 @@ p {
   border-radius: 16px;
   padding: 12px 16px;
   color: #663399;
-  font-family: "ＭＳ Ｐゴシック", "Comic Sans MS", cursive, sans-serif;
+  font-family: var(--site-font);
   font-size: 1em;
   line-height: 1.6;
   text-shadow: 0 0 2px #fff, 0 0 5px #ffccff;
@@ -63,11 +67,11 @@ h2 {
   padding-inline:12px;
   margin:30px auto 10px;
   text-align:center;
-  white-space:nowrap;
-  text-wrap:nowrap;
-  overflow-wrap:normal;
+  white-space:normal;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
   word-break:normal;
-  font-family:'Impact','Arial Black','ＭＳ Ｐゴシック',sans-serif;
+  font-family: var(--site-font);
   color:#9933cc;
   text-shadow:0 0 5px #ffccff,1px 1px 2px #cc99ff,-1px -1px 2px #ccffff;
   letter-spacing:1px;
@@ -133,7 +137,7 @@ h2 {
   font-size: 13px;
   color: #ff33cc;
   text-shadow: 0 0 4px #fff, 0 0 10px #ffccff;
-  font-family: 'Arial Black', 'ＭＳ Ｐゴシック', sans-serif;
+  font-family: var(--site-font);
   margin: 40px auto 30px;
 }
 
@@ -165,7 +169,7 @@ h2 {
   margin: 30px auto;
   line-height: 1.6;
   text-align: center;
-  font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Arial Rounded MT Bold", "ＭＳ Ｐゴシック", sans-serif;
+  font-family: var(--site-font);
 }
 
 .catch-title {
@@ -177,7 +181,7 @@ h2 {
 
 .catch-text {
   display: inline-block;
-  font-family: "ＭＳ Ｐゴシック", Osaka, sans-serif;
+  font-family: var(--site-font);
   font-size: 18px;
   line-height: 1.8;
   color: #ffffff;
@@ -255,7 +259,7 @@ marquee {
   max-width: 650px;
   margin: 30px auto;
   position: relative;
-  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', 'ＭＳ Ｐゴシック', sans-serif;
+  font-family: var(--site-font);
   font-size: 18px;
   padding: 26px 20px;
   line-height: 1.8;
@@ -296,7 +300,7 @@ marquee {
 .contact p {
   margin: 0 0 10px;
   font-size: 18px;
-  font-family: 'Impact', 'Arial Black', 'ＭＳ Ｐゴシック', 'Verdana', sans-serif;
+  font-family: var(--site-font);
   color: #5500ff;
 
   text-shadow:
@@ -342,7 +346,7 @@ marquee {
   gap: 6px;
   padding: 8px 14px;
   font-size: 15px;
-  font-family: 'Verdana', 'Arial Rounded MT Bold', sans-serif;
+  font-family: var(--site-font);
   font-weight: bold;
   border-radius: 12px;
   text-decoration: none;
@@ -447,7 +451,7 @@ marquee {
   line-height: 1.8;
   text-align: center;
   margin-top: 10px;
-  font-family: "UD デジタル 教科書体 N-R", "Rounded Mplus 1c", "Hiragino Maru Gothic ProN", "游ゴシック", sans-serif;
+  font-family: var(--site-font);
   color: #444;
 }
 
@@ -505,14 +509,14 @@ marquee {
   max-width: 700px;
   margin: 30px auto;
   box-shadow: 0 0 14px #d4b6ff88;
-  font-family: "ＭＳ Ｐゴシック", Osaka, sans-serif;
+  font-family: var(--site-font);
   color: #663399;
   line-height: 1.7;
   text-align: left;
 }
 
 .framed-box h2 {
-  font-family: 'Impact', 'Arial Black', sans-serif, "ＭＳ Ｐゴシック";
+  font-family: var(--site-font);
   font-size: 26px;
   color: #9933cc;
   text-shadow: 0 0 6px #d9b3ff, 1px 1px 3px #9c50ff;
@@ -547,7 +551,6 @@ marquee {
 }
 .framed-box p {
   font-size: 16px;
-  font-style: italic;
   color: #9933cccc;
   text-align: center;
   margin-top: 10px;
@@ -566,7 +569,7 @@ marquee {
 
 .bbs-links a.bbs-link {
   font-size: 25px;
-  font-family: "Comic Sans MS", "Rounded Mplus 1c", cursive; /* 丸文字で可愛く */
+  font-family: var(--site-font);
   color: #ff66cc; /* ポップなピンク */
   font-weight: bold;
   text-shadow: 0 0 6px rgba(255, 105, 180, 0.8), 0 0 12px rgba(173, 216, 230, 0.8);
@@ -677,7 +680,7 @@ table.link-table td a:hover {
   box-shadow: 4px 4px 0 #999, -1px -1px 0 #fff;
   width: 90%;
   max-width: 650px;
-  font-family: 'ＭＳ Ｐゴシック', sans-serif;
+  font-family: var(--site-font);
 }
 
 .news-list-wrapper {
@@ -733,11 +736,11 @@ table.link-table td a:hover {
   flex-direction: column;
   justify-content: center;
   gap: 6px;
-  font-family: 'ＭＳ Ｐゴシック', sans-serif;
+  font-family: var(--site-font);
 }
 
 .news-title {
-  font-family: 'ＭＳ Ｐゴシック', sans-serif;
+  font-family: var(--site-font);
   font-size: 16px;
   color: #000080;
   text-shadow: 1px 1px 0 #fff;
@@ -828,7 +831,7 @@ table.link-table td a:hover {
   border-radius: 4px;
   box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
   transition: all 0.2s ease;
-  font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Arial Rounded MT Bold", "ＭＳ Ｐゴシック", sans-serif;
+  font-family: var(--site-font);
   font-weight: bold;
 }
 
@@ -1207,7 +1210,7 @@ table.link-table td a:hover {
   flex: 1;
   min-width: 0;
   display: block;
-  font-family: "ＭＳ Ｐゴシック", Osaka, sans-serif;
+  font-family: var(--site-font);
 }
 
 /* 日付：[2026.08.29] みたいな表記 */
@@ -1256,7 +1259,6 @@ table.link-table td a:hover {
   color: #ff0000;
   font-size: 12px;
   font-weight: bold;
-  font-style: italic;
   text-decoration: none;
   animation: news-blink 1s steps(1, end) infinite;
 }
@@ -1355,7 +1357,7 @@ table.link-table thead th {
   color: #0b5560;
   border-bottom: 1px solid rgba(120,180,210,.6);
   text-shadow: 0 1px 0 #fff;
-  font-family: "Segoe UI", "Myriad Pro", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+  font-family: var(--site-font);
 }
 
 /* 味（色）ごとの変数：--c = 本体色, --d = 文字色 */
@@ -1378,7 +1380,7 @@ table.link-table td a {
   border-radius: 14px;
   border: 1px solid rgba(var(--c), .75);
   color: var(--d);
-  font-family: "Segoe UI", "Myriad Pro", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+  font-family: var(--site-font);
   font-size: 14px;
   font-weight: bold;
   line-height: 1.3;

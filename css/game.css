@@ -1,124 +1,163 @@
-/* ===== game.css — ゲームコーナー ===== */
-
-.game-wrap {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 12px 8px 32px;
+/* The game directory belongs to the main site's mint/lilac theme. */
+.game-room {
+  --game-ink: #27345d;
+  --game-line: #a6a3cb;
+  --game-paper: #fcfdff;
+  width: min(100%, 730px);
+  margin: 22px auto 36px;
+  color: var(--game-ink);
+  line-height: 1.5;
+  box-sizing: border-box;
 }
 
-.game-wrap h2 {
-  margin-bottom: 4px;
-  color: #9933cc;
-  text-shadow: 1px 1px 2px #cc99ff;
-  font-size: clamp(10px, 4.8vw, 40px);
-}
-
-.game-subtitle {
+.game-room-header {
+  border-block: 2px solid #a49bca;
+  background: #eee8ff;
+  padding: 13px 12px 11px;
+  margin-bottom: 15px;
   text-align: center;
-  font-size: 0.9rem;
-  color: #888;
-  margin: 0 0 24px;
 }
 
-/* ===== Grid ===== */
-.game-grid {
+.game-room-header h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  line-height: 1.28;
+  color: #553680;
+  text-shadow: none;
+  white-space: normal;
+}
+
+.game-room p {
+  padding: 0;
+  border-radius: 0;
+  text-shadow: none;
+}
+
+.game-room .game-subtitle {
+  margin: 5px 0 0;
+  color: #544768;
+  font-size: .88rem;
+}
+
+.game-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--game-paper);
+  border: 1px solid var(--game-line);
+  box-shadow: 3px 3px 0 #d7ecdc;
+}
+
+.game-entry {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-/* ===== Card ===== */
-.game-card {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: 134px minmax(0, 1fr) auto;
   align-items: center;
-  background: #fff;
-  border: 2px solid #f0c8c8;
-  border-radius: 16px;
-  padding: 20px 16px 16px;
-  box-shadow: 0 3px 10px rgba(200,100,100,.1);
-  transition: transform .15s, box-shadow .15s;
-  text-align: center;
+  gap: 14px;
+  padding: 14px;
 }
+.game-entry + .game-entry { border-top: 1px dashed var(--game-line); }
 
-.game-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(200,100,100,.18);
-}
-
-.game-card-icon {
-  font-size: 2.8rem;
-  line-height: 1;
-  margin-bottom: 10px;
-}
-
-.game-card-body {
-  flex: 1;
+.game-art {
+  box-sizing: border-box;
   width: 100%;
+  aspect-ratio: 6 / 5;
+  align-self: start;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid #8498a2;
+  background-size: 12px 12px;
 }
-
-.game-card-name {
-  font-size: 1.25rem;
-  font-weight: bold;
-  margin: 0 0 2px;
-  color: #c04040;
+.game-art--merge {
+  background-color: #e2f7ee;
+  background-image: linear-gradient(90deg, #b5dfd2 1px, transparent 1px),
+                    linear-gradient(#b5dfd2 1px, transparent 1px);
 }
-
-.game-card-genre {
-  font-size: 0.75rem;
-  color: #aaa;
-  margin: 0 0 10px;
-  letter-spacing: .05em;
+.game-art--match {
+  background-color: #eeebfc;
+  background-image: linear-gradient(90deg, #d4caee 1px, transparent 1px),
+                    linear-gradient(#d4caee 1px, transparent 1px);
 }
-
-.game-card-desc {
-  font-size: 0.85rem;
-  color: #555;
-  line-height: 1.6;
-  margin: 0 0 12px;
+.game-number {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  padding: 1px 5px;
+  background: #45426a;
+  color: white;
+  font-size: .65rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
+.merge-piece { width: 43%; height: auto; object-fit: contain; position: absolute; }
+.merge-piece--top { top: 7%; left: 30%; transform: rotate(-11deg); }
+.merge-piece--left { bottom: 4%; left: 8%; transform: rotate(-12deg); }
+.merge-piece--right { bottom: 6%; right: 7%; transform: rotate(12deg); }
 
-.game-card-platforms {
+.game-screen { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.game-copy h3 {
+  color: #354377;
+  font-size: clamp(1.05rem, 3.8vw, 1.32rem);
+  line-height: 1.25;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.game-room .game-description {
+  margin: 0 0 7px;
+  color: var(--game-ink);
+  font-size: .89rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.game-meta {
   display: flex;
-  gap: 6px;
-  justify-content: center;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  column-gap: 11px;
+  row-gap: 3px;
+  align-items: baseline;
+  color: #514a64;
+  font-size: .74rem;
+}
+.game-meta span:first-child {
+  font-weight: 700;
+  color: #5c4783;
 }
 
-.platform-badge {
-  font-size: 0.72rem;
-  background: #fef0f0;
-  border: 1px solid #f0b8b8;
-  color: #c06060;
-  border-radius: 20px;
-  padding: 2px 10px;
-}
-
-/* ===== Play button ===== */
-.game-play-btn {
-  display: inline-block;
-  background: linear-gradient(135deg, #e07070, #c04040);
-  color: #fff;
-  font-weight: bold;
-  font-size: 1rem;
-  padding: 10px 28px;
-  border-radius: 50px;
+.game-start {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6em;
+  min-height: 44px;
+  padding: 6px 11px;
+  border: 1px solid #7e76ae;
+  border-bottom-width: 3px;
+  background: #edebff;
+  color: #382e6c;
   text-decoration: none;
-  transition: opacity .15s, transform .1s;
-  box-shadow: 0 3px 8px rgba(180,60,60,.3);
-  width: 100%;
-  max-width: 220px;
-  text-align: center;
+  font-size: .88rem;
+  line-height: 1.25;
+  font-weight: 700;
 }
+.game-start:hover { color: #26204a; background: #ddd6ff; text-shadow: none; }
+.game-start:active { border-bottom-width: 1px; }
+.game-start:focus-visible { outline: 2px solid #533390; outline-offset: 3px; }
 
-.game-play-btn:hover {
-  opacity: .88;
-  transform: scale(1.03);
-}
-
-/* ===== Mobile ===== */
-@media (max-width: 480px) {
-  .game-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 690px) {
+  .game-room { margin-top: 16px; }
+  .game-entry {
+    grid-template-columns: clamp(78px, 26vw, 124px) minmax(0, 1fr);
+    gap: 8px 11px;
+    padding: 11px;
   }
+  .game-art { grid-row: span 2; }
+  .game-start { grid-column: 2; justify-self: start; max-width: 100%; }
+}
+@media (max-width: 355px) {
+  .game-entry { padding: 9px; gap: 7px 9px; }
+  .game-room .game-description { font-size: .83rem; }
 }

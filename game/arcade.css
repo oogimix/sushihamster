@@ -1,0 +1,175 @@
+/* Shared arcade shell. No game rules, canvas, or control geometry. */
+body.arcade {
+  --ink:#283451;
+  --cream:#f6fff9;
+  --cream2:#e7f7f2;
+  --wood:#859eae;
+  --wood-d:#495e7b;
+  --aka:#275a7c;
+  --aka-d:#193e5a;
+  --light:#eefcf8;
+  --field:#b8e7de;
+  --shell:#cfeee6;
+  --rule:#41607c;
+  --key-top:#e5fff8;
+  --key-face:#9de2d5;
+  --key-edge:#619c9c;
+  --secondary:#f0ecff;
+  --accent:#f6c2dc;
+  --sushi:url("./nigiriko/img/salmon.png");
+  font-family:system-ui,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  background-color:var(--field);
+  background-image:
+    radial-gradient(ellipse at 50% 34%,var(--light) 0%,transparent 64%),
+    repeating-conic-gradient(from 90deg,#fff5 0 25%,transparent 0 50%);
+  background-size:auto,38px 38px;
+}
+body.arcade--pon {
+  --cream:#faf6ff;
+  --cream2:#f1eaff;
+  --light:#faf1ff;
+  --field:#c9c0ee;
+  --shell:#e4dafa;
+  --rule:#524771;
+  --aka:#523776;
+  --aka-d:#382251;
+  --key-top:#faf0ff;
+  --key-face:#d6bff7;
+  --key-edge:#a386ce;
+  --secondary:#e2fff7;
+  --accent:#a9e9dc;
+  --sushi:url("./nigiriko/img/tamago.png");
+}
+.arcade #stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(circle at 8% 84%,transparent 0 18px,#fff7 19px 20px,transparent 21px 30px);
+  mask-image:linear-gradient(90deg,#000,transparent 67%);
+}
+.arcade .charcol,.arcade #boardcol {position:relative;}
+.arcade .overlay {
+  background:
+    radial-gradient(ellipse at 50% 36%,var(--light) 0 23%,transparent 70%),
+    repeating-conic-gradient(from 90deg,#fff3 0 25%,transparent 0 50%),
+    var(--field);
+  background-size:auto,28px 28px,auto;
+  backdrop-filter:none;
+  gap:12px;
+  padding-bottom:max(20px,env(safe-area-inset-bottom));
+}
+.arcade .title {
+  color:var(--ink);font-weight:900;letter-spacing:.035em;
+  text-shadow:0 2px #fff,0 4px var(--accent);
+}
+.arcade .title span {font-size:.39em!important;letter-spacing:.065em;text-shadow:none;}
+.arcade .subtitle {color:var(--aka);font-weight:650;}
+.arcade .howto{
+  background:var(--cream);border:1px solid var(--rule);border-left:5px solid var(--key-edge);
+  border-radius:8px;box-shadow:0 3px 0 #28345124;
+}
+.arcade #boardframe {
+  background:linear-gradient(#fff,var(--shell) 56%,var(--key-edge));
+  border-color:var(--rule);
+  box-shadow:0 5px 0 var(--key-edge),inset 0 1px 0 white;
+}
+.arcade .hudbox,.arcade #nextBox {
+  background:var(--cream);border-color:var(--rule);
+  box-shadow:0 3px 0 var(--key-edge);
+}
+.arcade .hudbox .lbl,.arcade #nextBox .lbl {color:var(--aka);}
+.arcade .charname {background:var(--cream);color:var(--aka);box-shadow:0 2px 0 var(--key-edge);}
+.arcade .btn,.arcade #homeLink,.arcade #bgmBtn {
+  --button-face:var(--key-face);
+  background:linear-gradient(var(--key-top) 0 8%,var(--button-face) 64%);
+  color:var(--ink);border:1px solid var(--rule);border-radius:9px;
+  box-shadow:0 3px 0 var(--rule),inset 0 1px 0 #fff;
+  font-weight:750;text-shadow:0 1px 0 #fff9;
+}
+.arcade .btn.wood,.arcade #bgmBtn {--button-face:var(--secondary);}
+.arcade #homeLink {--button-face:var(--cream);}
+.arcade #bgmBtn {border-radius:50%;width:42px;height:42px;}
+.arcade .bigbtn {padding-inline:2.2em;}
+.arcade .btn:active,.arcade #bgmBtn:active {transform:translateY(2px);box-shadow:0 1px 0 var(--rule);}
+.arcade #homeLink:active {transform:translate(-50%,2px);box-shadow:0 1px 0 var(--rule);}
+.arcade :is(.btn,#homeLink,#bgmBtn):focus-visible {outline:3px solid var(--aka);outline-offset:4px;}
+@media(hover:hover){
+  .arcade :is(.btn,#homeLink,#bgmBtn):hover {--button-face:var(--accent);}
+}
+@media(max-aspect-ratio:1/1){
+  .arcade .overlay {gap:9px;}
+}
+@media(max-height:550px){
+  .arcade .overlay {gap:7px;overflow:auto;justify-content:safe center;}
+}
+@media(prefers-reduced-motion:reduce){.arcade .btn{transition:none;}}
+
+@media(max-aspect-ratio:1/1){
+  .arcade #boardframe{border-width:2px;box-shadow:0 3px 0 var(--key-edge),inset 0 1px 0 white;}
+  .arcade--pon .hudbox{flex:1;min-width:0;padding-inline:3px;}
+}
+
+/* The same 3D renders appear in both games as five shared WebP sprites. */
+.arcade #titleScreen .title::before{display:none;}
+.arcade .cast-line{
+  list-style:none;padding:0 10px;margin:0;display:flex;align-items:flex-end;justify-content:center;
+  gap:3px;width:min(100%,410px);flex-shrink:0;pointer-events:none;
+}
+.arcade .cast-line li{position:relative;flex:1 1 0;min-width:0;isolation:isolate;transform:translateY(-5px);}
+.arcade .cast-line li:nth-child(3){transform:translateY(-10px) scale(1.10);z-index:2;}
+.arcade .cast-line li::before{
+  content:"";position:absolute;bottom:5%;left:14%;width:72%;height:23%;
+  border-radius:50%;border:1px solid var(--rule);background:var(--shell);
+  box-shadow:0 2px 0 var(--key-edge),inset 0 1px 0 white;z-index:-1;
+}
+.arcade .cast-line li:nth-child(2n)::before{background:var(--accent);}
+.arcade .cast-line img{width:100%;height:auto;aspect-ratio:1;display:block;object-fit:contain;}
+.arcade .cast-column{
+  width:clamp(124px,18vw,230px);margin:0;flex:0 0 auto;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:8px;padding-bottom:32px;pointer-events:none;
+}
+.arcade .cast-card{
+  position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;
+  isolation:isolate;
+}
+.arcade .cast-card::before{
+  content:"";position:absolute;bottom:6%;left:12%;width:76%;height:18%;z-index:-1;
+  border:1px solid var(--rule);border-radius:50%;background:var(--shell);
+  box-shadow:0 4px 0 var(--key-edge),inset 0 2px 0 white;
+}
+.arcade .cast-card picture{width:96%;aspect-ratio:1;display:block;}
+.arcade .cast-card img{width:100%;height:100%;object-fit:contain;display:block;}
+.arcade .cast-line picture{display:block;}
+.arcade .cast-column figcaption{
+  font-size:clamp(10px,1vw,14px);font-weight:750;padding:2px 10px;
+  color:var(--aka);background:var(--cream);border:1px solid var(--rule);border-radius:5px;line-height:1.28;
+}
+.arcade .cast-fx{
+  position:absolute;right:5%;top:6%;color:var(--aka);opacity:0;
+  background:var(--accent);border:1px solid var(--rule);border-radius:50%;
+  min-width:1.8em;height:1.8em;display:grid;place-items:center;font-weight:900;font-size:clamp(12px,2.4vw,23px);
+}
+.arcade .cast-column:is([data-action=cheer],[data-action=big]) .cast-fx{animation:cast-tag 1.55s ease-out both;}
+@keyframes cast-tag{
+  0%{opacity:0;transform:scale(.55)}
+  20%,72%{opacity:1;transform:translateY(-6%) scale(1)}
+  100%{opacity:0;transform:translateY(-42%) scale(.85)}
+}
+@media(max-aspect-ratio:1/1){
+  .arcade .cast-column{width:72px;padding:0;gap:0;}
+  .arcade .cast-column figcaption{padding:0 4px;font-size:8px;}
+  .arcade #stage{grid-template-rows:minmax(0,1fr) auto;}
+  .arcade #leftChar{justify-self:start;margin-left:clamp(30px,12vw,51px);z-index:2;}
+  .arcade #rightChar{justify-self:end;margin-right:clamp(30px,12vw,51px);z-index:2;}
+  .arcade #bgmBtn{width:36px;height:36px;}
+}
+@media(max-height:630px) and (orientation:portrait){
+  .arcade .cast-line{width:min(100%,286px);margin-bottom:-4px;}
+  .arcade .cast-column{width:58px;}
+}
+@media(max-width:950px) and (orientation:landscape){
+  .arcade .cast-column{width:clamp(104px,16vw,160px);padding-bottom:15px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .arcade .cast-column:is([data-action=cheer],[data-action=big]) .cast-fx{animation:none;}
+  .arcade .cast-column:is([data-action=cheer],[data-action=big]) .cast-fx{opacity:1;}
+}
