@@ -1,57 +1,47 @@
-// js/i18n.js (zh単一・fr/pt-BR/es追加 対応版)
+// js/i18n.js
 (function () {
-  const DEFAULT = "ja";
-  // 追加: fr, pt-br, es
-  const SUPPORTED = ["ja", "en", "ko", "zh", "fr", "pt-br", "es"];
+  const DEFAULT = "en";
+  const MARKUP_LANG = "ja";
+  const SUPPORTED = new Set(["ja", "en", "ko", "zh", "fr", "pt-br", "es", "id", "de", "it"]);
+  // The old "lang" key mixed automatic detection with deliberate choices.
+  const PREFERENCE_KEY = "sushihamster.preferredLanguage";
+  const LEGACY_ALIASES = new Map(Object.entries({
+    tc: "zh", tw: "zh", hk: "zh", sc: "zh", cn: "zh", sg: "zh",
+    br: "pt-br", la: "es", mx: "es", ar: "es", cl: "es", ca: "fr"
+  }));
 
   let dict = {};
-  let currentLang = DEFAULT;
+  let currentLang = MARKUP_LANG;
+  let requestId = 0;
 
   // 「辞書準備OK」を待てる Promise を公開
   let resolveReady;
   window.__i18nReady = new Promise(res => (resolveReady = res));
 
-  // 入力言語コード正規化
-  // - zh / zh-* は "zh" に集約（サイトでは繁体のみ運用）
-  // - pt / pt-* は "pt-br" に寄せる（ブラジル優先）
-  // - es / es-* は "es" に寄せる（中立寄り）
-  // - fr / fr-* は "fr"
-  function normalizeLang(input) {
-    if (!input) return "";
-    const raw = String(input).replace("_", "-").toLowerCase().trim();
-
-    // 過去ショートハンドや地域別 → 代表コードへ
-    const short = {
-      // Chinese
-      tc: "zh", tw: "zh", hk: "zh", sc: "zh", cn: "zh", sg: "zh",
-      // Portuguese
-      br: "pt-br", "pt-br": "pt-br", pt: "pt-br",
-      // Spanish
-      la: "es", mx: "es", ar: "es", cl: "es", es: "es",
-      // French
-      fr: "fr", ca: "fr" // fr-CAは fr に寄せる（必要なら分岐可）
-    };
-    if (short[raw]) return short[raw];
-
-    if (raw.startsWith("zh")) return "zh";
-    if (raw.startsWith("pt")) return "pt-br";
-    if (raw.startsWith("es")) return "es";
-    if (raw.startsWith("fr")) return "fr";
-
-    return raw;
+  function normalizeLang(input, useLegacyAliases = false) {
+    const raw = String(input || "").trim().toLowerCase().replace(/_/g, "-");
+    if (SUPPORTED.has(raw)) return raw;
+    // Keep old URL shorthands, but never treat browser Arabic (ar) as Spanish.
+    if (useLegacyAliases && LEGACY_ALIASES.has(raw)) return LEGACY_ALIASES.get(raw);
+    if (!/^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/.test(raw)) return "";
+    const base = raw.split("-")[0];
+    if (base === "pt") return "pt-br";
+    return SUPPORTED.has(base) ? base : "";
   }
 
   function detectLang() {
-    const p = new URLSearchParams(location.search);
-    const url   = normalizeLang(p.get("lang") || "");
-    const saved = normalizeLang(localStorage.getItem("lang") || "");
-    const nav   = normalizeLang((navigator.language || "").replace("_", "-"));
-    const navList = Array.isArray(navigator.languages)
-      ? navigator.languages.map(l => normalizeLang(l))
-      : [];
-
-    const candidates = [url, saved, ...navList, nav, DEFAULT];
-    return candidates.find(l => SUPPORTED.includes(l)) || DEFAULT;
+    const url = normalizeLang(new URLSearchParams(location.search).get("lang"), true);
+    if (url) return url;
+    try {
+      const saved = normalizeLang(localStorage.getItem(PREFERENCE_KEY));
+      if (saved) return saved;
+    } catch (_) { /* Storage may be disabled. */ }
+    const languages = Array.isArray(navigator.languages) ? navigator.languages : [];
+    for (const language of [...languages, navigator.language]) {
+      const match = normalizeLang(language);
+      if (match) return match;
+    }
+    return DEFAULT;
   }
 
   function get(obj, path) {
@@ -59,17 +49,9 @@
   }
 
   async function loadDict(lang) {
-    const useLang = normalizeLang(lang);
-    const res = await fetch(`i18n/${useLang}.json`, { cache: "no-store" });
+    const res = await fetch(`i18n/${lang}.json`, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    dict = await res.json();
-
-    currentLang = useLang;
-    // lang属性は見た目のコードをそのまま使う（pt-br 等）
-    document.documentElement.setAttribute("lang", currentLang);
-    localStorage.setItem("lang", currentLang);
-
-    if (resolveReady) { resolveReady(); resolveReady = null; }
+    return res.json();
   }
 
   // --- 翻訳文中の年の自動更新 ---
@@ -129,30 +111,59 @@
   window.applyI18n = applyI18n;
   window.i18nGet = key => interpolate(get(dict, key) ?? key);
 
-  async function setLang(lang) {
-    await loadDict(lang);
-    applyI18n(document);
+  function markReady() {
+    if (resolveReady) { resolveReady(); resolveReady = null; }
   }
 
-  // 公開API（ボタンから呼ぶ用）
+  async function setLang(lang, id) {
+    const nextDict = await loadDict(lang);
+    if (id !== requestId) return false;
+    dict = nextDict;
+    currentLang = lang;
+    document.documentElement.setAttribute("lang", lang);
+    applyI18n(document);
+    document.querySelectorAll(".lang-switch button[data-language]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-language") === lang));
+    });
+    markReady();
+    return true;
+  }
+
   window.changeLang = async (lang) => {
-    const useLang = normalizeLang(lang);
-    const url = new URL(location.href);
-    url.searchParams.set("lang", useLang);
-    history.replaceState(null, "", url);
-    await setLang(useLang);
+    const useLang = normalizeLang(lang, true);
+    if (!useLang) return;
+    const id = ++requestId;
+    try {
+      if (!await setLang(useLang, id)) return;
+    } catch (error) {
+      console.error("[i18n] language switch failed:", error);
+      if (id === requestId) markReady();
+      return;
+    }
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("lang", useLang);
+      history.replaceState(history.state, "", url);
+    } catch (_) { /* The switch still works without history access. */ }
+    try {
+      localStorage.setItem(PREFERENCE_KEY, useLang);
+    } catch (_) { /* The switch still works without storage access. */ }
   };
 
-  // 現在の言語を取得
   window.getCurrentLang = () => currentLang;
 
-  // 初期化
   (async () => {
     const lang = detectLang();
-    try { await setLang(lang); }
-    catch (e) {
-      console.error("[i18n] load failed:", e);
-      if (lang !== DEFAULT) await setLang(DEFAULT);
+    const id = ++requestId;
+    for (const candidate of new Set([lang, DEFAULT, MARKUP_LANG])) {
+      if (id !== requestId) return;
+      try {
+        await setLang(candidate, id);
+        return;
+      } catch (error) {
+        console.error("[i18n] load failed:", error);
+      }
     }
+    if (id === requestId) markReady();
   })();
 })();

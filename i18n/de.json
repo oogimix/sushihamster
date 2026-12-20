@@ -1,0 +1,217 @@
+{
+  "site": {
+    "title": "Offizielle Website von sushihamster",
+    "banner": "★☆ Willkommen bei sushihamster ☆★",
+    "footer": "© 2025–2026 sushihamster. Alle Sushi vorbehalten. 🍣🐹",
+    "og_title": "Offizielle Website von sushihamster",
+    "og_desc": "Die offizielle Website von sushihamster 🐹🍣 Hier findest du Neues, Auftrittstermine und mehr!"
+  },
+  "menu": {
+    "title": "▼ Menü"
+  },
+  "nav": {
+    "home": "Startseite",
+    "profile": "Profil",
+    "info": "Aktuelles",
+    "music": "Musik",
+    "gallery": "Galerie",
+    "bbs": "Gästebuch",
+    "links": "Links",
+    "game": "Spiele"
+  },
+  "home": {
+    "hero_alt": "Bild von sushihamster",
+    "catch_html": "Dieser Planet, die Discokugel, die Platten, das Sushi und die Hamster –<br>du und ich, wir alle drehen uns immer weiter, voller Liebe.<br>Lass uns dieses verrückte Jetzt zusammen feiern! ☆<br>Mitten im Glitzer des Alltags haben wir uns gefunden. Ein Duo, das es im ganzen Kosmos nur einmal gibt.",
+    "slogan_html": "💞💫🪐 Let's SUSHIHAM! 🍣🪩🐹 Turn it up! 🔁💿💞",
+    "kiriban": "🪅 Zeigt der Besucherzähler bei dir eine runde Zahl oder eine Schnapszahl? Dann schreib sie ins Gästebuch! 🪅"
+  },
+  "news": {
+    "latest": "Das Neueste",
+    "read_more": "Weiterlesen",
+    "see_all": "≫ Alle Neuigkeiten"
+  },
+  "contact": {
+    "prompt": "Anfragen für Auftritte, Medien, Produktionen und gemeinsame Projekte 💌",
+    "tooltip": "Kontakt per E-Mail",
+    "email_label": "📩 Kontakt: sush1h4mster@gmail.com"
+  },
+  "logomaker": {
+    "prompt": "Bastle dir ein Logo, das es nur einmal gibt♪",
+    "link": "💫 Probier den Logo-Maker aus!"
+  },
+  "form": {
+    "name_label": "Dein Name",
+    "name_placeholder": "Gib deinen Namen ein"
+  },
+  "sns": {
+    "instagram": "Instagram",
+    "twitter": "Twitter",
+    "youtube": "YouTube"
+  },
+  "profile": {
+    "title": "🍣 Profil 🐹",
+    "hamster": {
+      "alt": "sushihamster",
+      "name": "sushihamster",
+      "desc": "Ein aquablauer Hamster.<br>Glänzt, wippt und ist weich wie Mochi. Legt Platten auf und tanzt.<br>Erkennungszeichen: die Kopfhörer."
+    },
+    "fairy": {
+      "alt": "sushifairy",
+      "name": "sushifairy",
+      "desc": "Eine Sushi-Fee.<br>Ihr fluffiger Reis macht auch dein Herz ganz weich.<br>Erkennungszeichen: der Wasabi-Schwanz."
+    },
+    "recordolphin": {
+      "alt": "recordolphin",
+      "name": "recordolphin",
+      "desc": "Ein leuchtend pinker Delfin.<br>Taucht tief ins Meer der Musik und spürt überall neue Tracks auf.<br>Erkennungszeichen: der Schwimmring aus Vinyl."
+    },
+    "kakapop": {
+      "alt": "kakapop",
+      "name": "kakapop",
+      "desc": "Ein Kakapo in warmem Gelb.<br>Träumt ganz gemütlich davon, eines Tages durch den Himmel zu fliegen.<br>Erkennungszeichen: das Kassettentäschchen."
+    },
+    "vibestar": {
+      "alt": "vibestar",
+      "name": "vibestar",
+      "desc": "Ein grüner Stern, der im Dunkeln leuchtet.<br>Direkt aus dem All, mit guten Vibes im Gepäck.<br>Erkennungszeichen: die Rollschuhe."
+    },
+    "friends": {
+      "alt": "oogimix und Linopink",
+      "name": "oogimix & Linopink",
+      "desc": "Freunde aus einer anderen Dimension als die sushihamster-Crew.<br>Die Musik verbindet sie."
+    }
+  },
+  "information": {
+    "title": "Aktuelles",
+    "header": "📢 Aktuelles 📢",
+    "loading": "Lädt …"
+  },
+  "music": {
+    "title": "Musik",
+    "header": "🎵 Musik 🎵",
+    "lp_heading": "Unsere erste LP „sushihamster“ ist in Arbeit!",
+    "lp_art_alt": "Cover der ersten LP",
+    "lp_status": "Wir tüfteln gerade an unserem Debütalbum. Bleib dran! ☆",
+    "note": "※ Bis die Tracks rauskommen, dauert’s noch ein bisschen ♪"
+  },
+  "gallery": {
+    "title": "Galerie",
+    "header": "🎥 Galerie 🎥"
+  },
+  "bbs": {
+    "title": "Gästebuch",
+    "header": "📋 Gästebuch & Malforum 📋",
+    "rules": {
+      "title": "Unsere Gästebuchregeln",
+      "r1": "Poste keine persönlichen Daten.",
+      "r2": "Bitte nutze das Forum nicht zur Partnersuche.",
+      "r3": "Kein Trolling! Geh respektvoll mit anderen um.",
+      "r4": "Poste nichts, was andere verletzen oder ihnen unangenehm sein könnte.",
+      "footer": "Seid lieb zueinander und habt Spaß. Danke! 🐹"
+    },
+    "links": {
+      "board": "Zum Gästebuch",
+      "oekaki": "Zum Malforum",
+      "newtab_note": "(öffnet sich in einem neuen Tab)"
+    },
+    "board": {
+      "title": "📝 Gästebuch",
+      "rules_title": "Gästebuchregeln",
+      "r1": "🔑 Keine persönlichen Daten posten",
+      "r2": "💔 Keine Partnersuche",
+      "r3": "✨ Kein Trolling! Geh respektvoll mit anderen um.",
+      "r4": "🌈 Keine verletzenden oder beleidigenden Beiträge",
+      "footer": "Seid lieb zueinander und habt Spaß! 🐹",
+      "form_title": "✏️ Neuer Beitrag",
+      "name_ph": "Name (Pflichtfeld, max. 20 Zeichen)",
+      "delkey_ph": "Löschcode (optional)",
+      "msg_ph": "Nachricht (Pflichtfeld, max. 200 Zeichen)",
+      "submit": "Abschicken 🐹",
+      "submitting": "Wird abgeschickt …",
+      "list_title": "💬 Beiträge",
+      "empty": "Noch keine Beiträge. Schreib den ersten! 🐹",
+      "del_title": "🗑️ Diesen Beitrag löschen?",
+      "delete_btn": "Löschen",
+      "name_req": "Gib bitte deinen Namen ein",
+      "msg_req": "Schreib bitte eine Nachricht"
+    },
+    "oekaki": {
+      "title": "🎨 Malforum",
+      "form_title": "✏️ Mal was und poste es!",
+      "color_label": "🖊 Farbe:",
+      "size_label": "Strichstärke:",
+      "pen_btn": "🖊 Stift",
+      "eraser_btn": "🧹 Radierer",
+      "name_ph": "Name (Pflichtfeld, max. 20 Zeichen)",
+      "comment_ph": "Kommentar (optional, max. 40 Zeichen)",
+      "delkey_ph": "Löschcode (optional)",
+      "clear_btn": "🗑 Zeichenfläche leeren",
+      "submit": "Abschicken 🐹",
+      "submitting": "Wird abgeschickt …",
+      "gallery_title": "🖼️ Eure Bilder",
+      "empty": "Noch keine Bilder. Mal das erste! 🎨",
+      "del_title": "🗑️ Dieses Bild löschen?",
+      "delete_btn": "Löschen",
+      "name_req": "Gib bitte deinen Namen ein",
+      "like_title": "Gefällt mir!",
+      "fullscreen_btn": "✦ Im Vollbild zeichnen",
+      "fullscreen_done": "✅ Fertig"
+    },
+    "del_hint": "Gib den Löschcode ein, den du beim Posten gesetzt hast. Wenn du keinen gesetzt hast, lass das Feld leer.",
+    "del_key_ph": "Löschcode",
+    "del_cancel": "Abbrechen",
+    "del_confirm": "Löschen",
+    "del_wrong_key": "Falscher Löschcode",
+    "del_fail": "Konnte nicht gelöscht werden",
+    "post_fail": "Konnte nicht abgeschickt werden",
+    "posted": "Gepostet! 🐹",
+    "loading": "Lädt …"
+  },
+  "links": {
+    "title": "Links",
+    "header": "🌐 Links 🌐",
+    "table": {
+      "site": "Website",
+      "desc": "Beschreibung"
+    },
+    "items": {
+      "uobei": {
+        "name": "Uobei",
+        "desc": "Leckeres, günstiges Fließband-Sushi. Auch super zum Mitnehmen."
+      },
+      "hammyhome": {
+        "name": "HammyHome",
+        "desc": "Ein Browserspiel, in dem du deinen eigenen virtuellen Hamster großziehst."
+      },
+      "hampsterdance": {
+        "name": "THE HAMPSTER DANCE",
+        "desc": "Eines der ältesten Internet-Memes der Welt 🐹 Seit 1997."
+      },
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "Hier findest du die Musik, DJ-Mixe und Social-Media-Profile von oogimix."
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "Eine Grunge-Band vom Jupiter. Hier gibt’s ihre Musik, Musikvideos und Konzerttermine."
+      }
+    }
+  },
+  "game": {
+    "title": "🎮 Spiele 🎮",
+    "subtitle": "Spiel die Games von sushihamster!",
+    "play_btn": "🎮 Losspielen!",
+    "badge_pc": "💻 PC",
+    "badge_sp": "📱 Handy",
+    "puzzle": {
+      "name": "SushiPon!",
+      "genre": "Puzzle",
+      "desc": "Tausche Sushi-Kacheln, bis drei oder mehr in einer Reihe liegen! Mit langen Kombos knackst du den Highscore♪"
+    },
+    "suika": {
+      "name": "Nigiriko!",
+      "genre": "Puzzle",
+      "desc": "Lass Sushi fallen und rollen! Zwei gleiche Stücke verschmelzen zum nächstgrößeren Sushi. Schaffst du es bis zum feinsten Toro? ♪"
+    }
+  }
+}

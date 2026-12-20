@@ -6,6 +6,7 @@
   <title data-i18n="site.title">sushihamsterのホームページ</title>
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/css/language-switch.css" />
   <link rel="stylesheet" href="css/gallery.css">
   <link rel="stylesheet" href="css/bbs.css">
   <link rel="stylesheet" href="css/game.css">
@@ -63,27 +64,36 @@
     </div>
 
     <!-- PC/スマホ共通 -->
-    <nav class="lang-switch">
-      <button type="button" onclick="changeLang('ja')">
+    <nav class="lang-switch" aria-label="Language / 言語">
+      <button type="button" data-language="en" aria-pressed="false" title="English" onclick="changeLang('en')">
+        <img src="asset/flags/gb.svg" alt="English">
+      </button>
+      <button type="button" data-language="ja" aria-pressed="true" title="日本語" onclick="changeLang('ja')">
         <img src="asset/flags/jp.svg" alt="日本語">
       </button>
-      <button type="button" onclick="changeLang('ko')">
+      <button type="button" data-language="ko" aria-pressed="false" title="한국어" onclick="changeLang('ko')">
         <img src="asset/flags/kr.svg" alt="한국어">
       </button>
-      <button type="button" onclick="changeLang('zh')">
+      <button type="button" data-language="zh" aria-pressed="false" title="中文" onclick="changeLang('zh')">
         <img src="asset/flags/cn.svg" alt="中文">
       </button>
-      <button type="button" onclick="changeLang('pt-br')">
+      <button type="button" data-language="id" aria-pressed="false" title="Bahasa Indonesia" onclick="changeLang('id')">
+        <img src="asset/flags/id.svg" alt="Bahasa Indonesia">
+      </button>
+      <button type="button" data-language="pt-br" aria-pressed="false" title="Português (Brasil)" onclick="changeLang('pt-br')">
         <img src="asset/flags/br.svg" alt="Português (Brasil)">
       </button>
-      <button type="button" onclick="changeLang('es')">
+      <button type="button" data-language="es" aria-pressed="false" title="Español" onclick="changeLang('es')">
         <img src="asset/flags/es.svg" alt="Español">
       </button>
-      <button type="button" onclick="changeLang('fr')">
+      <button type="button" data-language="fr" aria-pressed="false" title="Français" onclick="changeLang('fr')">
         <img src="asset/flags/fr.svg" alt="Français">
       </button>
-      <button type="button" onclick="changeLang('en')">
-        <img src="asset/flags/gb.svg" alt="English">
+      <button type="button" data-language="de" aria-pressed="false" title="Deutsch" onclick="changeLang('de')">
+        <img src="asset/flags/de.svg" alt="Deutsch">
+      </button>
+      <button type="button" data-language="it" aria-pressed="false" title="Italiano" onclick="changeLang('it')">
+        <img src="asset/flags/it.svg" alt="Italiano">
       </button>
     </nav>
   </header>

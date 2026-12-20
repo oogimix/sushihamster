@@ -1,0 +1,217 @@
+{
+  "site": {
+    "title": "sushihamster – Sito ufficiale",
+    "banner": "★☆ Benvenuti nel mondo di sushihamster ☆★",
+    "footer": "© 2025–2026 sushihamster. Tutti i sushi riservati. 🍣🐹",
+    "og_title": "sushihamster – Sito ufficiale",
+    "og_desc": "Il sito ufficiale di sushihamster 🐹🍣 Novità, appuntamenti e molto altro!"
+  },
+  "menu": {
+    "title": "▼ Menu"
+  },
+  "nav": {
+    "home": "Home",
+    "profile": "Personaggi",
+    "info": "Novità",
+    "music": "Musica",
+    "gallery": "Galleria",
+    "bbs": "Bacheche",
+    "links": "Link",
+    "game": "Giochi"
+  },
+  "home": {
+    "hero_alt": "Illustrazione di sushihamster",
+    "catch_html": "Il pianeta, la sfera da discoteca, i dischi, il sushi, i criceti…<br>io, te, tutti continuiamo a girare con amore.<br>Godiamoci insieme questo presente che fa girare la testa! ☆<br>Tra giorni scintillanti ci siamo incontrati: un duo adorabile, unico nell’universo.",
+    "slogan_html": "💞💫🪐 Let's SUSHIHAM! 🍣🪩🐹 Turn it up! 🔁💿💞",
+    "kiriban": "🪅Se becchi un numero tondo sul contatore, scrivilo in bacheca!🪅"
+  },
+  "news": {
+    "latest": "Ultime novità",
+    "read_more": "Leggi di più",
+    "see_all": "≫ Tutte le novità"
+  },
+  "contact": {
+    "prompt": "Per serate, interviste, progetti o collaborazioni, scrivici! 💌",
+    "tooltip": "Scrivici via email",
+    "email_label": "📩 Contatti: sush1h4mster@gmail.com"
+  },
+  "logomaker": {
+    "prompt": "Crea un logo unico al mondo♪",
+    "link": "💫 Prova il Logo Maker!"
+  },
+  "form": {
+    "name_label": "Il tuo nome",
+    "name_placeholder": "Inserisci il tuo nome"
+  },
+  "sns": {
+    "instagram": "Instagram",
+    "twitter": "Twitter",
+    "youtube": "YouTube"
+  },
+  "profile": {
+    "title": "🍣 Personaggi 🐹",
+    "hamster": {
+      "alt": "sushihamster",
+      "name": "sushihamster",
+      "desc": "Un criceto azzurro come l’acqua.<br>Fa il DJ e balla con il suo corpicino lucido ed elastico come un mochi.<br>Lo riconosci dalle cuffie."
+    },
+    "fairy": {
+      "alt": "sushifairy",
+      "name": "sushifairy",
+      "desc": "Una fatina del sushi.<br>Il suo riso soffice intenerisce tutti.<br>La riconosci dalla codina di wasabi."
+    },
+    "recordolphin": {
+      "alt": "recordolphin",
+      "name": "recordolphin",
+      "desc": "Un delfino rosa acceso.<br>Si tuffa a caccia di musica: la sua ricerca è vasta e profonda come il mare.<br>Lo riconosci dal salvagente a forma di vinile."
+    },
+    "kakapop": {
+      "alt": "kakapop",
+      "name": "kakapop",
+      "desc": "Un kakapo giallo caldo.<br>Sogna senza fretta di volare, un giorno.<br>Lo riconosci dal borsello a forma di audiocassetta."
+    },
+    "vibestar": {
+      "alt": "vibestar",
+      "name": "vibestar",
+      "desc": "Una stellina verde che brilla al buio.<br>Viene dallo spazio per portarci un po’ di vibrazioni cosmiche.<br>La riconosci dai pattini a rotelle."
+    },
+    "friends": {
+      "alt": "oogimix e Linopink",
+      "name": "oogimix & Linopink",
+      "desc": "Due amici che vivono in una dimensione diversa da quella della banda di sushihamster.<br>A tenerli uniti ci pensa la musica."
+    }
+  },
+  "information": {
+    "title": "Novità",
+    "header": "📢 Novità 📢",
+    "loading": "Caricamento…"
+  },
+  "music": {
+    "title": "Musica",
+    "header": "🎵 Musica 🎵",
+    "lp_heading": "Stiamo lavorando a “sushihamster”, il nostro primo LP!",
+    "lp_art_alt": "Copertina del primo LP",
+    "lp_status": "Siamo al lavoro sul nostro album di debutto! Restate sintonizzati ☆",
+    "note": "※ Ancora un po’ di pazienza prima che escano i brani♪"
+  },
+  "gallery": {
+    "title": "Galleria",
+    "header": "🎥 Galleria 🎥"
+  },
+  "bbs": {
+    "title": "Bacheche",
+    "header": "📋 Bacheche 📋",
+    "rules": {
+      "title": "Regole delle bacheche",
+      "r1": "Non pubblicare dati personali.",
+      "r2": "Non usare le bacheche per rimorchiare.",
+      "r3": "Niente provocazioni: abbi cura di questo spazio!",
+      "r4": "Non pubblicare contenuti che possano ferire o mettere a disagio le altre persone.",
+      "footer": "Divertiamoci nel rispetto di tutti. Grazie! 🐹"
+    },
+    "links": {
+      "board": "Vai alla bacheca",
+      "oekaki": "Vai alla bacheca dei disegni",
+      "newtab_note": "(si apre in una nuova scheda)"
+    },
+    "board": {
+      "title": "📝 Bacheca",
+      "rules_title": "Regole della bacheca",
+      "r1": "🔑 Non condividere dati personali",
+      "r2": "💔 Non usare la bacheca per rimorchiare",
+      "r3": "✨ Niente provocazioni: abbi cura di questo spazio!",
+      "r4": "🌈 Non pubblicare contenuti offensivi o che possano ferire",
+      "footer": "Siamo qui per divertirci e stare bene insieme! 🐹",
+      "form_title": "✏️ Nuovo messaggio",
+      "name_ph": "Nome (obbligatorio, max 20 caratteri)",
+      "delkey_ph": "Codice per eliminare (facoltativo)",
+      "msg_ph": "Messaggio (obbligatorio, max 200 caratteri)",
+      "submit": "Pubblica 🐹",
+      "submitting": "Pubblicazione in corso…",
+      "list_title": "💬 Messaggi",
+      "empty": "Non ci sono ancora messaggi. Inaugura tu la bacheca! 🐹",
+      "del_title": "🗑️ Vuoi eliminare questo messaggio?",
+      "delete_btn": "Elimina",
+      "name_req": "Inserisci il tuo nome",
+      "msg_req": "Scrivi un messaggio"
+    },
+    "oekaki": {
+      "title": "🎨 Bacheca dei disegni",
+      "form_title": "✏️ Disegna e pubblica!",
+      "color_label": "🖊 Colore:",
+      "size_label": "Spessore:",
+      "pen_btn": "🖊 Penna",
+      "eraser_btn": "🧹 Gomma",
+      "name_ph": "Nome (obbligatorio, max 20 caratteri)",
+      "comment_ph": "Commento (facoltativo, max 40 caratteri)",
+      "delkey_ph": "Codice per eliminare (facoltativo)",
+      "clear_btn": "🗑 Cancella tutto",
+      "submit": "Pubblica 🐹",
+      "submitting": "Pubblicazione in corso…",
+      "gallery_title": "🖼️ I vostri disegni",
+      "empty": "Non c’è ancora nessun disegno. Inaugura tu la bacheca! 🎨",
+      "del_title": "🗑️ Vuoi eliminare questo disegno?",
+      "delete_btn": "Elimina",
+      "name_req": "Inserisci il tuo nome",
+      "like_title": "Mi piace!",
+      "fullscreen_btn": "✦ Disegna a schermo intero",
+      "fullscreen_done": "✅ Fatto"
+    },
+    "del_hint": "Inserisci il codice scelto quando hai pubblicato il contenuto. Se non l’hai impostato, lascia il campo vuoto.",
+    "del_key_ph": "Codice per eliminare",
+    "del_cancel": "Annulla",
+    "del_confirm": "Elimina",
+    "del_wrong_key": "Il codice non è corretto",
+    "del_fail": "Impossibile eliminare il contenuto",
+    "post_fail": "Impossibile pubblicare il contenuto",
+    "posted": "Pubblicato! 🐹",
+    "loading": "Caricamento…"
+  },
+  "links": {
+    "title": "Link",
+    "header": "🌐 Link 🌐",
+    "table": {
+      "site": "Sito",
+      "desc": "Descrizione"
+    },
+    "items": {
+      "uobei": {
+        "name": "Uobei",
+        "desc": "Una catena di sushi su nastro: buono, economico e ottimo anche da asporto."
+      },
+      "hammyhome": {
+        "name": "HammyHome",
+        "desc": "Un gioco per browser in cui puoi prenderti cura di un criceto virtuale."
+      },
+      "hampsterdance": {
+        "name": "THE HAMPSTER DANCE",
+        "desc": "Un classico dei meme di Internet, dal 1997 🐹."
+      },
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "Qui trovi la musica, i DJ set e i profili social di oogimix."
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "Una band grunge che arriva da Giove. Qui trovi i brani, i videoclip e le date dei concerti."
+      }
+    }
+  },
+  "game": {
+    "title": "🎮 Giochi 🎮",
+    "subtitle": "Divertiti con i giochi di sushihamster!",
+    "play_btn": "🎮 Gioca!",
+    "badge_pc": "💻 PC",
+    "badge_sp": "📱 Smartphone",
+    "puzzle": {
+      "name": "SushiPon!",
+      "genre": "Puzzle",
+      "desc": "Scambia le tessere di sushi per allinearne almeno tre! Fai combo a catena e punta al record♪"
+    },
+    "suika": {
+      "name": "Nigiriko!",
+      "genre": "Puzzle",
+      "desc": "Fai cadere e rotolare i sushi per unirli! Combina pezzi uguali per farli evolvere e punta al toro più pregiato♪"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 716" width="257" height="257">
+  <defs>
+    <path id="heart" d="M358 659C337 647 298 632 270 611C122 508 23 407 4 247C-13 108 65 8 184 2C252-2 304 26 358 75C412 26 464-2 532 2C651 8 729 108 712 247C693 407 594 508 446 611C418 632 379 647 358 659Z"/>
+    <clipPath id="cut"><use href="#heart"/></clipPath>
+    <radialGradient id="round" cx="51%" cy="41%" r="61%">
+      <stop offset="55%" stop-color="#372332" stop-opacity="0"/>
+      <stop offset="85%" stop-color="#3e2938" stop-opacity=".11"/>
+      <stop offset="100%" stop-color="#291728" stop-opacity=".43"/>
+    </radialGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fff" stop-opacity=".82"/>
+      <stop offset=".40" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".72" y2="1">
+      <stop stop-color="#fff" stop-opacity=".64"/>
+      <stop offset=".48" stop-color="#f9dddf" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#3c2239" stop-opacity=".47"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(5 29) scale(.986)">
+    <g clip-path="url(#cut)">
+      <path fill="#dc1834" d="M0 0h716v330H0z"/><path fill="#fffaf7" d="M0 330h716v330H0z"/>
+      <rect width="716" height="660" fill="url(#round)"/>
+      <ellipse cx="154" cy="103" rx="137" ry="53" transform="rotate(-35 154 103)" fill="url(#shine)"/>
+      <ellipse cx="541" cy="75" rx="123" ry="36" transform="rotate(23 541 75)" fill="url(#shine)" opacity=".62"/>
+      <ellipse cx="619" cy="397" rx="142" ry="30" transform="rotate(-59 619 397)" fill="url(#shine)" opacity=".23"/>
+      <use href="#heart" fill="none" stroke="url(#rim)" stroke-width="17"/>
+    </g>
+  </g>
+</svg>

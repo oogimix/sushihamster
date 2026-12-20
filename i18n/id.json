@@ -1,0 +1,217 @@
+{
+  "site": {
+    "title": "Situs Resmi sushihamster",
+    "banner": "★☆ Selamat datang di sushihamster ☆★",
+    "footer": "© 2025–2026 sushihamster. Hak cipta sushi dilindungi. 🍣🐹",
+    "og_title": "Situs Resmi sushihamster",
+    "og_desc": "Situs resmi sushihamster 🐹🍣 Kabar terbaru, info acara, dan banyak lagi!"
+  },
+  "menu": {
+    "title": "▼ Menu"
+  },
+  "nav": {
+    "home": "Beranda",
+    "profile": "Profil",
+    "info": "Kabar",
+    "music": "Musik",
+    "gallery": "Galeri",
+    "bbs": "Buku Tamu",
+    "links": "Tautan",
+    "game": "Game"
+  },
+  "home": {
+    "hero_alt": "Gambar sushihamster",
+    "catch_html": "Planet ini, bola disko, piringan hitam, sushi, dan para hamster—<br>kamu dan aku, kita semua terus berputar dengan cinta.<br>Yuk, rayakan hidup yang serba cepat ini bareng-bareng! ☆<br>Di tengah gemerlap hari-hari itu, kami bertemu dan jadi duo menggemaskan yang tiada duanya di semesta.",
+    "slogan_html": "💞💫🪐 Let's SUSHIHAM! 🍣🪩🐹 Turn it up! 🔁💿💞",
+    "kiriban": "🪅Dapat angka cantik di penghitung pengunjung? Lapor di buku tamu!🪅"
+  },
+  "news": {
+    "latest": "Kabar Terbaru",
+    "read_more": "Baca selengkapnya",
+    "see_all": "≫ Lihat semua kabar"
+  },
+  "contact": {
+    "prompt": "Untuk undangan tampil, media, produksi, atau kolaborasi 💌",
+    "tooltip": "Hubungi lewat email",
+    "email_label": "📩 Kontak: sush1h4mster@gmail.com"
+  },
+  "logomaker": {
+    "prompt": "Bikin logo yang cuma ada satu di dunia♪",
+    "link": "💫Yuk, coba pembuat logo!"
+  },
+  "form": {
+    "name_label": "Namamu",
+    "name_placeholder": "Masukkan namamu"
+  },
+  "sns": {
+    "instagram": "Instagram",
+    "twitter": "Twitter",
+    "youtube": "YouTube"
+  },
+  "profile": {
+    "title": "🍣 Profil 🐹",
+    "hamster": {
+      "alt": "sushihamster",
+      "name": "sushihamster",
+      "desc": "Hamster biru aqua.<br>Badannya mengilap dan kenyal seperti mochi. Ia suka nge-DJ dan menari.<br>Ciri khasnya: headphone."
+    },
+    "fairy": {
+      "alt": "sushifairy",
+      "name": "sushifairy",
+      "desc": "Peri sushi.<br>Nasinya yang lembut bikin hati semua orang ikut meleleh.<br>Ciri khasnya: ekor wasabi."
+    },
+    "recordolphin": {
+      "alt": "recordolphin",
+      "name": "recordolphin",
+      "desc": "Lumba-lumba merah muda yang ceria.<br>Ia berburu segala macam musik, seluas dan sedalam lautan.<br>Ciri khasnya: ban pelampung berbentuk piringan hitam."
+    },
+    "kakapop": {
+      "alt": "kakapop",
+      "name": "kakapop",
+      "desc": "Burung kakapo berwarna kuning hangat.<br>Ia suka melamun, membayangkan suatu hari bisa terbang.<br>Ciri khasnya: tas selempang berbentuk kaset."
+    },
+    "vibestar": {
+      "alt": "vibestar",
+      "name": "vibestar",
+      "desc": "Bintang hijau yang menyala dalam gelap.<br>Ia datang dari luar angkasa untuk menebar energi positif.<br>Ciri khasnya: sepatu roda."
+    },
+    "friends": {
+      "alt": "oogimix dan Linopink",
+      "name": "oogimix & Linopink",
+      "desc": "Teman-teman dari dimensi yang berbeda dengan geng sushihamster.<br>Mereka terhubung berkat kekuatan musik."
+    }
+  },
+  "information": {
+    "title": "Kabar",
+    "header": "📢 Kabar 📢",
+    "loading": "Memuat..."
+  },
+  "music": {
+    "title": "Musik",
+    "header": "🎵 Musik 🎵",
+    "lp_heading": "Album perdana “sushihamster” sedang digarap!",
+    "lp_art_alt": "Sampul album perdana",
+    "lp_status": "Kami lagi serius menggarap album perdana! Nantikan, ya ☆",
+    "note": "※ Tunggu sebentar lagi sampai lagunya dirilis, ya ♪"
+  },
+  "gallery": {
+    "title": "Galeri",
+    "header": "🎥 Galeri 🎥"
+  },
+  "bbs": {
+    "title": "Buku Tamu",
+    "header": "📋 Buku Tamu 📋",
+    "rules": {
+      "title": "Aturan Buku Tamu",
+      "r1": "Jangan sembarangan membagikan informasi pribadi, ya.",
+      "r2": "Jangan gunakan forum ini untuk mencari pasangan.",
+      "r3": "Jangan sengaja bikin ribut. Yuk, jaga ruang ini bareng-bareng!",
+      "r4": "Jangan unggah hal yang menyakiti atau bikin orang lain tidak nyaman.",
+      "footer": "Yuk, tetap ramah dan bersenang-senang. Terima kasih! 🐹"
+    },
+    "links": {
+      "board": "Buka buku tamu",
+      "oekaki": "Buka papan gambar",
+      "newtab_note": "(dibuka di tab baru)"
+    },
+    "board": {
+      "title": "📝 Buku Tamu",
+      "rules_title": "Aturan Buku Tamu",
+      "r1": "🔑 Jangan bagikan informasi pribadi",
+      "r2": "💔 Jangan mencari pasangan di sini",
+      "r3": "✨ Jangan sengaja bikin ribut. Yuk, jaga ruang ini!",
+      "r4": "🌈 Jangan unggah hal yang menyakiti atau menyinggung orang lain",
+      "footer": "Yuk, tetap ramah dan bersenang-senang! 🐹",
+      "form_title": "✏️ Kiriman Baru",
+      "name_ph": "Nama (wajib, maks. 20 karakter)",
+      "delkey_ph": "Kunci hapus (opsional)",
+      "msg_ph": "Pesan (wajib, maks. 200 karakter)",
+      "submit": "Kirim 🐹",
+      "submitting": "Mengirim...",
+      "list_title": "💬 Kiriman",
+      "empty": "Belum ada kiriman. Yuk, jadi yang pertama! 🐹",
+      "del_title": "🗑️ Hapus kiriman ini?",
+      "delete_btn": "Hapus",
+      "name_req": "Masukkan namamu, ya",
+      "msg_req": "Masukkan pesanmu, ya"
+    },
+    "oekaki": {
+      "title": "🎨 Papan Gambar",
+      "form_title": "✏️ Gambar & Kirim!",
+      "color_label": "🖊 Warna:",
+      "size_label": "Ukuran:",
+      "pen_btn": "🖊 Pena",
+      "eraser_btn": "🧹 Penghapus",
+      "name_ph": "Nama (wajib, maks. 20 karakter)",
+      "comment_ph": "Komentar (opsional, maks. 40 karakter)",
+      "delkey_ph": "Kunci hapus (opsional)",
+      "clear_btn": "🗑 Kosongkan",
+      "submit": "Kirim 🐹",
+      "submitting": "Mengirim...",
+      "gallery_title": "🖼️ Galeri Karya",
+      "empty": "Belum ada gambar. Yuk, jadi yang pertama! 🎨",
+      "del_title": "🗑️ Hapus gambar ini?",
+      "delete_btn": "Hapus",
+      "name_req": "Masukkan namamu, ya",
+      "like_title": "Suka!",
+      "fullscreen_btn": "✦ Gambar layar penuh",
+      "fullscreen_done": "✅ Selesai"
+    },
+    "del_hint": "Masukkan kunci hapus yang kamu buat saat mengirim (kosongkan jika tidak ada)",
+    "del_key_ph": "Kunci hapus",
+    "del_cancel": "Batal",
+    "del_confirm": "Hapus",
+    "del_wrong_key": "Kunci hapus salah",
+    "del_fail": "Gagal menghapus",
+    "post_fail": "Gagal mengirim",
+    "posted": "Sudah terkirim! 🐹",
+    "loading": "Memuat..."
+  },
+  "links": {
+    "title": "Tautan",
+    "header": "🌐 Tautan 🌐",
+    "table": {
+      "site": "Nama Situs",
+      "desc": "Deskripsi"
+    },
+    "items": {
+      "uobei": {
+        "name": "Uobei",
+        "desc": "Restoran sushi konveyor yang enak dan terjangkau. Cocok juga untuk dibawa pulang."
+      },
+      "hammyhome": {
+        "name": "HammyHome",
+        "desc": "Game di browser yang memungkinkan kamu memelihara hamster virtual."
+      },
+      "hampsterdance": {
+        "name": "THE HAMPSTER DANCE",
+        "desc": "Meme internet tertua di dunia 🐹 sejak 1997."
+      },
+      "oogimix": {
+        "name": "oogimix",
+        "desc": "Musik, set DJ, dan akun media sosial oogimix ada di sini."
+      },
+      "watermaze": {
+        "name": "Water Maze",
+        "desc": "Band grunge dari Jupiter. Dengarkan musik mereka, tonton video klipnya, dan cek jadwal manggung mereka."
+      }
+    }
+  },
+  "game": {
+    "title": "🎮 Game 🎮",
+    "subtitle": "Yuk, main game sushihamster!",
+    "play_btn": "🎮 Main!",
+    "badge_pc": "💻 PC",
+    "badge_sp": "📱 HP",
+    "puzzle": {
+      "name": "SushiPon!",
+      "genre": "Teka-teki",
+      "desc": "Tukar posisi sushi sampai 3 atau lebih yang sama berjajar! Rangkai kombo untuk meraih skor tinggi♪"
+    },
+    "suika": {
+      "name": "Nigiriko!",
+      "genre": "Teka-teki",
+      "desc": "Jatuhkan dan gelindingkan sushi supaya menyatu! Gabungkan sushi yang sama agar berubah, lalu incar toro premium♪"
+    }
+  }
+}

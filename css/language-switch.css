@@ -1,0 +1,40 @@
+/* Keep ten language buttons readable and easy to tap on narrow phones. */
+.lang-switch {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .lang-switch {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
+    gap: 4px 8px;
+    margin-inline: auto;
+  }
+
+  .lang-switch button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+
+  .lang-switch button img {
+    width: 35px;
+    height: 35px;
+  }
+}
+
+.lang-switch button:focus-visible {
+  outline: 2px solid #89237a;
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-switch button,
+  .lang-switch button:hover,
+  .lang-switch button::after {
+    animation: none;
+    transition: none;
+  }
+}
