@@ -143,6 +143,23 @@ document.addEventListener('DOMContentLoaded',()=>{
 #bgmBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wood-d);}
 </style>
 <link rel="stylesheet" href="../arcade.css?v=6">
+<style>
+  #extraEntry[hidden],#extraHud[hidden],#allToExtraBtn[hidden]{display:none!important}
+  #extraEntry{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  #extraEntry .btn,#extraSelect{font:inherit;font-size:14px;padding:7px 12px}
+  #extraSelect{max-width:12em;background:var(--cream);color:var(--ink);border:1px solid var(--rule);border-radius:5px}
+  #extraHud{width:100%;margin:0 0 4px;border-left:3px solid var(--aka);padding:2px 5px;text-align:left;color:var(--ink);background:var(--cream);border-radius:2px}
+  #extraHudTitle{display:block;font-size:11px;font-weight:750}
+  .extraHudHead{display:flex;align-items:center;justify-content:space-between;gap:3px}
+  .extraHudTools{display:flex;gap:4px}
+  .extraHudTools button{font:600 11px/1.2 system-ui,sans-serif;color:var(--aka);padding:4px 10px;min-height:34px;min-width:48px;border:1px solid var(--rule);background:var(--cream2);border-radius:4px;cursor:pointer;touch-action:manipulation}
+  .extraHudTools button:focus-visible{outline:2px solid var(--aka);outline-offset:1px}
+  #extraHudGoals{display:block;font:600 clamp(9px,2.65vw,13px)/1.35 system-ui,sans-serif;letter-spacing:0}
+  #extraHelp{white-space:pre-line;text-align:left;line-height:1.65}
+  #extraTargets{max-width:28em;font-weight:700;line-height:1.65}
+  #extraName{font-size:clamp(25px,7vw,38px)}
+  #extraStage{font-size:14px;font-weight:700;color:var(--aka)}
+</style>
 </head>
 <body class="arcade arcade--pon">
 <a href="/" id="homeLink">&#127968; ホームへ</a>
@@ -163,9 +180,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div id="hud">
         <div class="hudbox"><div class="lbl">SCORE</div><div class="val" id="scoreVal">0</div></div>
         <div class="hudbox"><div class="lbl" id="midLbl">LEVEL</div><div class="val" id="midVal">1</div></div>
-        <div class="hudbox" id="remainBox" style="display:none;"><div class="lbl">のこり</div><div class="val" id="remainVal">0</div></div>
+        <div class="hudbox" id="remainBox" style="display:none;"><div class="lbl" id="remainLabel">のこり</div><div class="val" id="remainVal">0</div></div>
         <div class="hudbox"><div class="lbl">HIGH</div><div class="val" id="highVal">0</div></div>
       </div>
+      <aside id="extraHud" hidden aria-label="今のお題"><div class="extraHudHead"><span id="extraHudTitle"></span><div class="extraHudTools"><button type="button" id="extraRaise">↑ せり上げ</button><button type="button" id="extraPause">一時停止</button></div></div><span id="extraHudGoals"></span></aside>
       <div id="boardframe">
         <canvas id="board"></canvas>
         <div id="popLayer"></div>
@@ -177,8 +195,10 @@ document.addEventListener('DOMContentLoaded',()=>{
           <div class="subtitle">鮨をいれかえ そろえるパズル</div>
           <button class="btn bigbtn" id="startStageBtn">ステージクリア</button>
           <button class="btn wood" id="startEndlessBtn" style="font-size:15px;padding:10px 24px;">エンドレス</button>
+          <div id="extraEntry" hidden><select aria-label="おかわりの開始面" id="extraSelect"></select><button class="btn" id="titleExtraBtn">おかわりで遊ぶ</button></div>
           <div class="howto">
             <b>あそびかた</b><br>
+            ・通常10面クリアで「おかわり」全20面が遊べます<br>
             ・カーソル(白枠2マス)で隣り合うパネルを入れ替え<br>
             ・タテかヨコに同じ鮨が3つ以上で消える<br>
             ・消えて落ちたパネルがまた揃うと<b>連鎖</b>！<br>
@@ -187,6 +207,10 @@ document.addEventListener('DOMContentLoaded',()=>{
           </div>
         </div>
 
+        <div class="overlay hidden" id="extraBrief">
+          <div id="extraStage"></div><div class="title" id="extraName"></div><div id="extraTargets"></div><div class="howto" id="extraHelp"></div>
+          <button class="btn bigbtn" id="extraPlay">はじめる</button><button class="btn wood" id="extraBack">タイトルへ</button>
+        </div>
         <div class="overlay hidden" id="pauseScreen">
           <div class="title" style="font-size:34px">ポーズ</div>
           <button class="btn bigbtn" id="resumeBtn">つづける</button>
@@ -210,11 +234,12 @@ document.addEventListener('DOMContentLoaded',()=>{
         </div>
 
         <div class="overlay hidden" id="allclearScreen">
-          <div class="title" style="font-size:34px">ぜんぶクリア！<br>おめでとう！</div>
+          <div class="title" id="endingTitle" style="font-size:34px">ぜんぶクリア！<br>おめでとう！</div>
           <div>そうスコア</div>
           <div class="scoreBig" id="allClearScore">0</div>
           <div id="allNewHigh" class="subtitle hidden" style="color:var(--aka);font-weight:bold">🎉 ハイスコア更新！</div>
-          <button class="btn bigbtn" id="allToTitleBtn">タイトルへ</button>
+          <button class="btn bigbtn" id="allToExtraBtn" hidden>おかわりへ（11面・別スコア）</button>
+          <button class="btn wood" id="allToTitleBtn">タイトルへ</button>
         </div>
       </div>
 
@@ -243,7 +268,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script>
 /* =======================================================================
    すしポン！ — Tetris Attack (Panel de Pon) style puzzle
-   Single-file vanilla JS. No external state libs, no localStorage.
+   Single-file vanilla JS. Only the optional course checkpoint is saved locally.
    ======================================================================= */
 (function(){
 'use strict';
@@ -297,7 +322,8 @@ const highVal  = document.getElementById('highVal');
 
 // ---------- Render sizing ----------
 let CELL = 44;            // px per cell (computed responsively)
-function computeCellSize(){
+function computeCellSize(extraMode=!!order){
+  const previousCell = CELL;
   // available area
   const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
   const vw = window.innerWidth, vh = window.innerHeight;
@@ -309,6 +335,11 @@ function computeCellSize(){
     maxW = vw - 2*240 - 70;
     maxH = vh - (vh <= 510 ? 130 : 237);
   }
+  if(extraMode){
+    // Reserve the order strip and touch actions on short phones; never shrink the original modes.
+    const headroom=portrait?(vh<=630?236:265):(vh<=510?146:284);
+    maxH=Math.min(maxH,vh-headroom);maxW=Math.min(maxW,vw-24);
+  }
   const cw = Math.floor(maxW / COLS);
   const ch = Math.floor(maxH / ROWS_VISIBLE);
   CELL = Math.max(26, Math.min(100, Math.min(cw, ch)));
@@ -317,6 +348,10 @@ function computeCellSize(){
   boardCanvas.width = W*dpr; boardCanvas.height = H*dpr;
   boardCanvas.style.width = W+'px'; boardCanvas.style.height = H+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(extraMode && order && CELL!==previousCell){
+    const ratio=CELL/previousCell;raiseOffset*=ratio;raiseSpeed=CELL*order.speed;
+    for(const row of grid)for(const cell of row)if(cell&&cell.state===ST_FALL)cell.fallY*=ratio;
+  }
 }
 
 // ---------- Game state ----------
@@ -329,6 +364,143 @@ let stage=1;                 // current stage (stage mode)
 let stageTarget=0;           // panels to clear this stage
 let stageRemain=0;           // panels remaining to clear this stage
 const STAGE_MAX=10;
+// Optional course only. The original ten stages and Endless don't read these rules.
+const BONUS_LAST=30;
+const ORDERS=[
+// name, panels, straight lines of 4+, separate two-link chains, gold plates, stack height (including incoming), rows/sec
+  ["四つ並べ",30,1,0,0,5,0.28], // 11
+  ["落とし二段",32,0,1,0,5,0.29], // 12
+  ["金皿さがし",32,0,0,2,5,0.29], // 13
+  ["もう一列",42,2,0,0,5,0.3], // 14
+  ["皿の下から",40,0,1,1,6,0.3], // 15
+  ["積み山くずし",54,0,0,2,7,0.29], // 16
+  ["つないで一列",48,1,1,0,5,0.34], // 17
+  ["板前の注文",48,2,0,1,6,0.32], // 18
+  ["二度仕込み",54,0,2,0,5,0.33], // 19
+  ["のれん分け",65,2,1,2,6,0.34], // 20
+  ["長皿二枚",60,2,0,0,6,0.37], // 21
+  ["落としの達人",62,0,2,0,6,0.37], // 22
+  ["金皿三昧",64,0,0,3,7,0.35], // 23
+  ["仕込みの列",65,3,0,1,6,0.38], // 24
+  ["二段重ね",72,1,2,0,6,0.38], // 25
+  ["蔵出し",72,0,1,3,7,0.37], // 26
+  ["三列勝負",76,3,1,0,6,0.4], // 27
+  ["奥のお座敷",78,0,2,2,7,0.39], // 28
+  ["板前勝負",85,3,2,0,6,0.43], // 29
+  ["おおとり",90,3,2,3,7,0.42], // 30
+];
+const OPENINGS={
+  5:["405045/410421/002242/544341/345123","052105/305104/040023/110101/445134","032151/125535/540251/055455/432531","421341/443033/320332/113315/001133","305532/050553/255003/535232/254250","153132/335120/410012/413322/223341","532213/352314/501232/422354/145140","305002/435220/401532/210112/325401"],
+  6:["011014/435334/250030/551311/344353/234410","434320/225435/012550/121225/324401/302145","334155/114251/543121/154515/141011/033124","020411/012250/535532/320251/343353/534313","545122/442210/525202/102053/332252/001121","533230/315301/331345/534542/245121/124403","440442/351124/543505/451454/155055/310015","303534/343442/410014/120254/315332/021102"],
+  7:["413343/551101/455112/544240/254025/253254/020021","154014/434324/331142/214144/110020/150024/213442","524540/145135/122504/515344/315411/040505/440104","340511/153542/125344/422530/540334/101524/421423","152003/113122/422425/545145/430102/423221/302204","545331/033454/302332/133434/331540/324403/511215","355415/224532/524205/152405/120040/552020/545503","103005/145355/353200/200335/432314/310532/155244"]
+};
+// All templates start match-free. Every template offers both a visible four-line and an actual
+// two-link cascade on distinct swaps before the first rise; mirror + permute icons for variety.
+let order=null, tally=null, released=null, nextExtra=readExtra();
+let highExtra=0;
+function readExtra(){
+  try{const n=Number(localStorage.getItem('sushipon.okawari.v1')); return Number.isInteger(n)&&n>=11&&n<=31?n:0;}
+  catch(_){return 0;}
+}
+function unlockExtra(n){
+  nextExtra=Math.max(nextExtra,readExtra(),n);
+  try{localStorage.setItem('sushipon.okawari.v1',String(nextExtra));}catch(_){}
+}
+function extraMax(){return Math.min(nextExtra,BONUS_LAST);}
+function checkTitle(){
+  nextExtra=Math.max(nextExtra,readExtra());
+  const el=document.getElementById('extraEntry'), list=document.getElementById('extraSelect');
+  el.hidden=!nextExtra;list.replaceChildren();
+  if(nextExtra){for(let s=11;s<=extraMax();s++){
+    const opt=document.createElement('option');opt.value=String(s);opt.textContent=s+'面　'+ORDERS[s-11][0];list.appendChild(opt);
+  }list.value=String(extraMax());}
+}
+function randInt(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function setupExtra(s){
+  const [name,panels,four,chain,gold,height,speed]=ORDERS[s-11];
+  order={name,panels,four,chain,gold,height,speed};
+  tally={panels:0,four:0,chain:0,gold:0}; released=Array.from({length:COLS},()=>[]);
+  stageTarget=panels;stageRemain=panels;raiseSpeed=CELL*speed;
+  const rows=OPENINGS[height][randInt(OPENINGS[height].length)].split('/');
+  const icons=shuffle([...TYPES]), reverse=randInt(2);
+  grid=Array.from({length:ROWS},()=>new Array(COLS).fill(null));
+  rows.forEach((line,i)=>Array.from(line,(d,c)=>{grid[ROWS-height+i][reverse?COLS-1-c:c]=newCell(icons[Number(d)]);}));
+  if(gold){
+    // One per depth band, never on the hidden incoming row or the top of the stack.
+    const cols=shuffle([0,1,2,3,4,5]);
+    for(let i=0;i<gold;i++){
+      const r=ROWS-2-(i%Math.min(3,height-2));
+      grid[r][cols[i]].plate=true;
+    }
+  }
+}
+function remainingGoals(){
+  return ['panels','four','chain','gold'].every(k=>tally[k]>=order[k]);
+}
+function goalText(counter){
+  const parts=[];
+  for(const [k,label,unit] of [['panels','消す','個'],['four','4個以上の一列','回'],['chain','落ち2連鎖','回'],['gold','金皿','枚']]){
+    if(!order[k])continue;
+    parts.push(counter?label+' '+Math.min(order[k],tally[k])+'/'+order[k]:(k==='panels'?order[k]+'個消す':label+' '+order[k]+unit));
+  }
+  return parts;
+}
+function presentOrder(){
+  gameState='briefing';hideAll();
+  document.getElementById('extraStage').textContent='おかわり　'+stage+' / '+BONUS_LAST;
+  document.getElementById('extraName').textContent=order.name;
+  document.getElementById('extraTargets').textContent=goalText(false).join('　／　');
+  const lines=[];
+  if(order.four)lines.push('同じ絵を縦か横に4個以上、一直線に並べよう。');
+  if(order.chain)lines.push('1回消したあと、落ちた絵がもう一度そろうと落ち2連鎖。');
+  if(order.gold)lines.push('金色のふちと◆印のパネルを、同じ絵とそろえて消そう。');
+  document.getElementById('extraHelp').textContent=lines.join('\n');
+  document.getElementById('extraBrief').classList.remove('hidden');
+}
+function beginExtra(s){
+  s=Number(s);if(!Number.isInteger(s)||s<11||s>extraMax())return;
+  computeCellSize(true);startGame('stage',s);
+}
+function noteWave(matched){
+  // Mark each connected group separately: two unrelated triples are not a four-line,
+  // and a fall on the far side of the board cannot donate its chain to another match.
+  const at=new Set(matched.map(p=>p.r*COLS+p.c)),visited=new Set();
+  let four=0,second=false;
+  for(const n of at){
+    const r=Math.floor(n/COLS), c=n%COLS, type=grid[r][c].type;
+    const same=(y,x)=>x>=0&&x<COLS&&y>=0&&y<ROWS&&at.has(y*COLS+x)&&grid[y][x].type===type;
+    if(!same(r,c-1)&&same(r,c+1)&&same(r,c+2)&&same(r,c+3))four++;
+    if(!same(r-1,c)&&same(r+1,c)&&same(r+2,c)&&same(r+3,c))four++;
+    if(visited.has(n))continue;
+    const group=[n];visited.add(n);let parent=0;
+    for(let i=0;i<group.length;i++){
+      const y=Math.floor(group[i]/COLS),x=group[i]%COLS;parent=Math.max(parent,grid[y][x].afterPop||0);
+      for(const [dy,dx] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const a=y+dy,b=x+dx,key=a*COLS+b;
+        if(same(a,b)&&!visited.has(key)){visited.add(key);group.push(key);}
+      }
+    }
+    for(const k of group)grid[Math.floor(k/COLS)][k%COLS].waveDepth=parent+1;
+    if(parent===1)second=true; // a 3-chain is one two-link chain, not two
+  }
+  tally.four+=four;if(second)tally.chain++;
+  for(const row of grid)for(const cell of row)if(cell)cell.afterPop=0;
+}
+function clearFallMarks(){
+  for(const row of grid)for(const cell of row)if(cell)cell.afterPop=0;
+}
+let goalTextKey='',hadExtraHud=false;
+function updateOrderHud(){
+  const show=!!order&&(gameState==='playing'||gameState==='paused');
+  if(!show){if(hadExtraHud){document.getElementById('extraHud').hidden=true;document.getElementById('remainLabel').textContent='のこり';hadExtraHud=false;}goalTextKey='';return;}
+  if(!hadExtraHud){document.getElementById('extraHud').hidden=false;document.getElementById('remainLabel').textContent='のこりの個数';hadExtraHud=true;}
+  const key=[stage,tally.panels,tally.four,tally.chain,tally.gold].join(':');
+  if(key===goalTextKey)return;goalTextKey=key;
+  document.getElementById('extraHudTitle').textContent=stage+'　'+order.name;
+  document.getElementById('extraHudGoals').textContent=goalText(true).slice(1).join('　');
+}
+
 let raiseOffset=0; // 0..CELL : how far board has scrolled up (pixels)
 let raiseSpeed=0;  // px per second
 let stopTimer=0;   // ms remaining where raising is paused
@@ -414,13 +586,14 @@ function wouldMatchAt(r,c,t){
 }
 
 // ---------- Game flow ----------
-function startGame(mode){
+function startGame(mode,first=1){
   if(mode) gameMode=mode;
-  high = (gameMode==='stage') ? highStage : highEndless;
+  high = gameMode==='stage' ? (first>STAGE_MAX?highExtra:highStage) : highEndless;
+  order=null;tally=null;released=null;goalTextKey='';
   score=0; level=1; raiseOffset=0; stopTimer=0; dangerTimer=0;
   elapsed=0; chainCounter=0; particles=[]; raiseLockTimer=0;
   if(gameMode==='stage'){
-    stage=1; startStage(1);
+    stage=first; startStage(first);
   }else{
     raiseSpeed = baseRaiseSpeed();
     initGrid();
@@ -432,6 +605,7 @@ function startGame(mode){
   hideAll();
   updateHUD();
   charNotify('reset');
+  if(order)presentOrder();
   startBGM();
 }
 // Set up board + speed + target for a given stage (stage mode)
@@ -442,7 +616,7 @@ function startStage(s){
   raiseOffset=0; stopTimer=0; dangerTimer=0; chainCounter=0; particles=[]; raiseLockTimer=0;
   // reuse endless level-acceleration curve: stage -> speed
   raiseSpeed = baseRaiseSpeed() * (1 + (s-1)*0.32);
-  initGrid();
+  if(s>STAGE_MAX){needMatchCheck=false;setupExtra(s);}else{order=null;tally=null;released=null;initGrid();}
   cursor = {c:2, r:ROWS-4};
   clampCursor();
 }
@@ -452,7 +626,7 @@ function gameOver(){
   gameState='over';
   if(score>high){ high=score; document.getElementById('newHigh').classList.remove('hidden'); }
   else document.getElementById('newHigh').classList.add('hidden');
-  if(gameMode==='stage') highStage=high; else highEndless=high;
+  if(order)highExtra=high; else if(gameMode==='stage') highStage=high; else highEndless=high;
   document.getElementById('finalScore').textContent = score;
   document.getElementById('gameoverScreen').classList.remove('hidden');
   updateHUD();
@@ -472,10 +646,12 @@ function stageClear(){
   score += bonus;
   charNotify('chain', 99); // both characters jump in celebration
   updateHUD();
-  if(stage>=STAGE_MAX){
+  if(stage===STAGE_MAX || stage===BONUS_LAST){
+    unlockExtra(stage+1);
     allClear();
     return;
   }
+  if(order)unlockExtra(stage+1);
   document.getElementById('stageClearInfo').textContent =
     'クリアボーナス +'+bonus;
   document.getElementById('stageClearScore').textContent = score;
@@ -484,18 +660,23 @@ function stageClear(){
   document.getElementById('stageclearScreen').classList.remove('hidden');
 }
 function nextStage(){
+  if(gameMode!=='stage'||gameState!=='over'||stage===STAGE_MAX||stage>=BONUS_LAST||
+     document.getElementById('stageclearScreen').classList.contains('hidden'))return;
   startStage(stage+1);
   nextRow = makeNextRow();
   gameState='playing';
   hideAll();
   updateHUD();
   charNotify('title');
+  if(order)presentOrder();
 }
 function allClear(){
   gameState='over';
   if(score>high){ high=score; document.getElementById('allNewHigh').classList.remove('hidden'); }
   else document.getElementById('allNewHigh').classList.add('hidden');
-  highStage=high;
+  if(order)highExtra=high;else highStage=high;
+  document.getElementById('endingTitle').innerHTML=order?'おかわり全20面クリア！<br>ごちそうさま！':'通常10面クリア！<br>おめでとう！';
+  document.getElementById('allToExtraBtn').hidden=!!order;
   document.getElementById('allClearScore').textContent = score;
   document.getElementById('allclearScreen').classList.remove('hidden');
   // keep characters celebrating
@@ -503,7 +684,7 @@ function allClear(){
 }
 
 function hideAll(){
-  ['titleScreen','pauseScreen','gameoverScreen','stageclearScreen','allclearScreen'].forEach(id=>
+  ['titleScreen','pauseScreen','gameoverScreen','stageclearScreen','allclearScreen','extraBrief'].forEach(id=>
     document.getElementById(id).classList.add('hidden'));
 }
 
@@ -528,6 +709,7 @@ function trySwap(){
   if(a && a.state===ST_FALL) return;
   if(b && b.state===ST_FALL) return;
   if(!a && !b) return; // nothing to swap
+  if(order){if(a)a.afterPop=0;if(b)b.afterPop=0;}
   // perform swap
   grid[r][c]=b; grid[r][c+1]=a;
   if(b){ b.state=ST_SWAP; b.t=0; b.swapDX=1; }   // b moved left -> came from +1
@@ -626,6 +808,7 @@ function findMatches(){
 function resolveMatches(){
   const matched = findMatches();
   if(matched.length===0){
+    if(order)clearFallMarks();
     // No matches: chain ends. Clear all chain flags so resting tiles
     // don't falsely extend a future, unrelated chain.
     chainCounter = 0;
@@ -640,6 +823,7 @@ function resolveMatches(){
   if(isChain) chainCounter++;
   else chainCounter = 1; // first link
 
+  if(order)noteWave(matched);
   const count = matched.length;
   // Scoring
   let gained = count*10;
@@ -719,6 +903,7 @@ function applyGravity(){
       let nr=r;
       while(nr+1<ROWS && grid[nr+1][c]===null){ nr++; }
       if(nr!==r){
+        if(order){let depth=0;for(const gap of released[c])if(r<gap.r)depth=Math.max(depth,gap.depth);cell.afterPop=depth;}
         grid[nr][c]=cell; grid[r][c]=null;
         cell.state=ST_FALL;
         cell.fallY = (nr-r)*CELL; // it must visually travel down this many px from above
@@ -727,6 +912,7 @@ function applyGravity(){
       }
     }
   }
+  if(order)for(const col of released)col.length=0;
   return started;
 }
 
@@ -759,6 +945,8 @@ function update(dt){
       resolveMatches();                   // clears or, if no match, ends chain
     }
   }
+
+  if(order && !needMatchCheck && !isBusy() && remainingGoals()){stageClear();return;}
 
   // STOP timer (pause raising during resolve)
   const resolving = anyMatchingOrPopping() || anyFalling();
@@ -826,7 +1014,11 @@ function stepAnimations(dt){
       cell.t+=dt; busy=true;
       if(cell.t>=POP_EACH_MS){
         grid[r][c]=null; // removed
-        if(gameMode==='stage' && gameState==='playing' && stageRemain>0){
+        if(order && gameState==='playing'){
+          tally.panels++;if(cell.plate)tally.gold++;
+          released[c].push({r,depth:cell.waveDepth||1});
+          stageRemain=Math.max(0,stageTarget-tally.panels);
+        }else if(gameMode==='stage' && gameState==='playing' && stageRemain>0){
           stageRemain--;
           if(stageRemain<=0){ stageRemain=0; stageClear(); }
         }
@@ -853,9 +1045,12 @@ function handleDanger(dt, resolving){
   const inDanger = (topMost<=1);
   const overflow = (topMost===0);
   const diff = (gameMode==='stage') ? stage : level;
-  const grace = Math.max(800, GAMEOVER_GRACE - (diff-1)*120);
+  const grace = order ? (stage<=20?2200:1700) : Math.max(800, GAMEOVER_GRACE - (diff-1)*120);
 
-  if(overflow && !resolving){
+  if(order){
+    // A warning at the next-to-top row is not a loss. Only sustained occupied top row counts.
+    if(!overflow)dangerTimer=0; else if(!resolving)dangerTimer+=dt;
+  }else if(overflow && !resolving){
     dangerTimer += dt;
   }else if(!inDanger){
     dangerTimer = Math.max(0, dangerTimer - dt*2);
@@ -1076,6 +1271,14 @@ function drawPanel(x,y,cell,incoming){
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(fallback,cx,cy);
   }
 
+  if(cell.plate){
+    // Distinguish this particular gold plate without changing the character picture.
+    ctx.strokeStyle='#4e3216';ctx.lineWidth=Math.max(2,w*.10);roundRect(px+2,py+2,w-4,h-4,corner);ctx.stroke();
+    ctx.strokeStyle='#ffd25a';ctx.lineWidth=Math.max(1,w*.05);ctx.stroke();
+    const q=Math.max(4,w*.16),ax=px+w-q-1,ay=py+q+1;
+    ctx.fillStyle='#4e3216';ctx.beginPath();ctx.moveTo(ax,ay-q);ctx.lineTo(ax+q,ay);ctx.lineTo(ax,ay+q);ctx.lineTo(ax-q,ay);ctx.fill();
+    ctx.fillStyle='#ffdf72';ctx.beginPath();ctx.moveTo(ax,ay-q*.62);ctx.lineTo(ax+q*.62,ay);ctx.lineTo(ax,ay+q*.62);ctx.lineTo(ax-q*.62,ay);ctx.fill();
+  }
   // flash overlay
   if(flash>0){
     ctx.globalAlpha=alpha*flash;
@@ -1143,6 +1346,7 @@ function showScorePopup(cells,text){
 
 // ---------- HUD ----------
 function updateHUD(){
+  updateOrderHud();
   scoreVal.textContent=score; highVal.textContent=high;
   if(gameMode==='stage'){
     midLbl.textContent='STAGE';
@@ -1277,6 +1481,7 @@ function togglePause(){
   if(gameState==='playing'){
     gameState='paused';
     document.getElementById('pauseScreen').classList.remove('hidden');
+    updateOrderHud();
   } else if(gameState==='paused'){
     gameState='playing';
     document.getElementById('pauseScreen').classList.add('hidden');
@@ -1287,11 +1492,17 @@ function togglePause(){
 // ---------- Buttons ----------
 document.getElementById('startStageBtn').onclick=()=>{ computeCellSize(); startGame('stage'); };
 document.getElementById('startEndlessBtn').onclick=()=>{ computeCellSize(); startGame('endless'); };
-document.getElementById('retryBtn').onclick=()=>{ computeCellSize(); startGame(); }; // same mode
+document.getElementById('retryBtn').onclick=()=>{computeCellSize();if(order)beginExtra(stage);else startGame();};
+document.getElementById('allToExtraBtn').onclick=()=>{if(gameState==='over' && stage===STAGE_MAX && !document.getElementById('allclearScreen').classList.contains('hidden'))beginExtra(11);};
+document.getElementById('titleExtraBtn').onclick=()=>{if(gameState==='title')beginExtra(document.getElementById('extraSelect').value);};
+document.getElementById('extraPlay').onclick=()=>{if(gameState!=='briefing')return;hideAll();gameState='playing';lastTime=0;updateHUD();};
+document.getElementById('extraBack').onclick=backToTitle;
+document.getElementById('extraRaise').onclick=()=>{if(order && gameState==='playing')manualRaise();};
+document.getElementById('extraPause').onclick=()=>{if(order && gameState==='playing')togglePause();};
 document.getElementById('nextStageBtn').onclick=()=>{ nextStage(); };
 document.getElementById('resumeBtn').onclick=togglePause;
 function backToTitle(){
-  gameState='title';
+  gameState='title';order=null;tally=null;released=null;updateOrderHud();checkTitle();
   hideAll();
   document.getElementById('titleScreen').classList.remove('hidden');
   startBGM();
@@ -1319,7 +1530,7 @@ stage=1; stageTarget=25+(stage-1)*10; stageRemain=stageTarget;
 initGrid();              // grid must exist before the first render() (title screen)
 nextRow = makeNextRow();
 gameState='title';
-updateHUD();
+checkTitle();updateHUD();
 requestAnimationFrame(loop);
 
 })();
