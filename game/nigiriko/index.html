@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 #bgmBtn{position:fixed;top:8px;right:8px;z-index:60;background:var(--wood);color:#fff;border:none;cursor:pointer;font-size:16px;width:34px;height:34px;border-radius:50%;box-shadow:0 3px 0 var(--wood-d);display:flex;align-items:center;justify-content:center;font-family:inherit;}
 #bgmBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wood-d);}
 </style>
-<link rel="stylesheet" href="../arcade.css?v=4">
+<link rel="stylesheet" href="../arcade.css?v=6">
 </head>
 <body class="arcade arcade--merge">
 <a href="/" id="homeLink">&#127968; ホームへ</a>
@@ -157,11 +157,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button id="bgmBtn" onclick="toggleBGM()" title="BGM">🔊</button>
 <div id="app">
   <div id="stage">
-    <!-- Left character: hamster -->
-    <figure id="leftChar" class="cast-column" data-cast="sushihamster">
-      <div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/sushihamster-move.webp"><img src="../cast/sushihamster.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div>
-      <figcaption>sushihamster</figcaption>
-    </figure>
+    <div class="cast-lineup" role="group" aria-label="sushihamster cast">
+      <figure class="cast-column" data-cast="recordolphin"><div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/recordolphin-move.webp"><img src="../cast/recordolphin.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div><figcaption>recordolphin</figcaption></figure>
+      <figure class="cast-column" data-cast="sushifairy"><div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/sushifairy-move.webp"><img src="../cast/sushifairy.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div><figcaption>sushifairy</figcaption></figure>
+      <figure class="cast-column" data-cast="sushihamster"><div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/sushihamster-move.webp"><img src="../cast/sushihamster.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div><figcaption>sushihamster</figcaption></figure>
+      <figure class="cast-column" data-cast="kakapop"><div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/kakapop-move.webp"><img src="../cast/kakapop.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div><figcaption>kakapop</figcaption></figure>
+      <figure class="cast-column" data-cast="vibestar"><div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/vibestar-move.webp"><img src="../cast/vibestar.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div><figcaption>vibestar</figcaption></figure>
+    </div>
 
     <!-- Center board -->
     <div id="boardcol">
@@ -203,17 +205,12 @@ document.addEventListener('DOMContentLoaded',()=>{
       </div>
     </div>
 
-    <!-- Right character: fairy -->
-    <figure id="rightChar" class="cast-column" data-cast="sushifairy">
-      <div class="cast-card"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="../cast/sushifairy-move.webp"><img src="../cast/sushifairy.webp" alt="" width="240" height="240"></picture><span class="cast-fx" aria-hidden="true"></span></div>
-      <figcaption>sushifairy</figcaption>
-    </figure>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 
-<script src="../arcade-cast.js?v=2"></script>
+<script src="../arcade-cast.js?v=4"></script>
 
 <script>
 /* =======================================================================
@@ -292,10 +289,10 @@ function computeSize(){
   let maxW, maxH;
   if(portrait){
     maxW = vw - 16;
-    maxH = vh - 165; // compact char row + hud
+    maxH = vh - 178; // compact char row + hud
   }else{
     maxW = vw - 2*240 - 70;
-    maxH = vh - 130;
+    maxH = vh - (vh <= 510 ? 130 : 237);
   }
   maxW = Math.max(160, maxW); maxH = Math.max(240, maxH);
   // no arbitrary upscale cap: available area determines the scale naturally

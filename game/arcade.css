@@ -173,3 +173,43 @@ body.arcade--pon {
   .arcade .cast-column:is([data-action=cheer],[data-action=big]) .cast-fx{animation:none;}
   .arcade .cast-column:is([data-action=cheer],[data-action=big]) .cast-fx{opacity:1;}
 }
+
+.arcade .cast-card .cast-spin{position:absolute;inset:0;margin:auto;width:96%;height:auto;aspect-ratio:1;display:none;pointer-events:none;}
+.arcade .cast-card .cast-spin.is-playing{display:block;}
+.arcade .cast-card:has(.cast-spin.is-playing) picture{visibility:hidden;}
+
+/* All five stay on their own podiums; only the character sprite lifts off. */
+.arcade #stage{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  padding:48px 8px 9px;
+}
+.arcade .cast-lineup{
+  display:flex;align-items:flex-end;justify-content:center;gap:clamp(2px,1vw,10px);
+  width:min(100%,505px);flex:0 0 auto;z-index:2;pointer-events:none;
+}
+.arcade #stage:has(#titleScreen:not(.hidden)) .cast-lineup{visibility:hidden;}
+.arcade .cast-lineup .cast-column{width:clamp(58px,17vw,81px);min-width:0;flex:0 1 auto;gap:1px;padding:0;}
+.arcade .cast-lineup .cast-column figcaption{white-space:nowrap;font-size:clamp(8px,2.15vw,11px);padding:1px 4px;}
+.arcade .cast-lineup .cast-column:nth-child(3) .cast-card{width:105%;}
+.arcade .cast-lineup .cast-spin.is-playing{animation:cast-liftoff 1s linear both;}
+@keyframes cast-liftoff{
+  0%{transform:translateY(0)}
+  8%{transform:translateY(2px)}
+  24%{transform:translateY(-12px)}
+  44%{transform:translateY(-19px)}
+  57%{transform:translateY(-17px)}
+  76%{transform:translateY(-8px)}
+  92%,100%{transform:translateY(0)}
+}
+@media(max-height:630px){
+  .arcade .cast-lineup .cast-column{width:clamp(48px,16vw,60px);}
+  .arcade .cast-lineup .cast-column figcaption{font-size:8px;}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .arcade #stage{flex-direction:row;justify-content:center;padding:4px 8px;}
+  .arcade .cast-lineup{width:120px;flex-wrap:wrap;align-content:center;}
+  .arcade .cast-lineup .cast-column{width:55px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .arcade .cast-lineup .cast-spin.is-playing{animation:none;}
+}
