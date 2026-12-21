@@ -18,13 +18,6 @@ window.addEventListener('unhandledrejection', e=>{
   d.textContent='PROMISE ERROR: '+(e.reason && (e.reason.message||e.reason));
   document.body && document.body.appendChild(d);
 });
-// Build stamp (debug aid): shows which file version the browser actually loaded
-document.addEventListener('DOMContentLoaded',()=>{
-  const s=document.createElement('div');
-  s.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;color:#a07f50;font:11px monospace;opacity:.7;';
-  s.textContent='build v11';
-  document.body.appendChild(s);
-});
 </script>
 <style>
   :root{
@@ -160,8 +153,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   #extraName{font-size:clamp(25px,7vw,38px)}
   #extraStage{font-size:14px;font-weight:700;color:var(--aka)}
 </style>
+<link rel="stylesheet" href="../rank-preview.css?v=ranking-1">
 </head>
-<body class="arcade arcade--pon">
+<body data-rank-game="sushipon" class="arcade arcade--pon">
 <a href="/" id="homeLink">&#127968; ホームへ</a>
 <audio id="bgmAudio" src="./bgm.mp3" loop preload="auto"></audio>
 <button id="bgmBtn" onclick="toggleBGM()" title="BGM">🔊</button>
@@ -321,6 +315,7 @@ const remainVal= document.getElementById('remainVal');
 const highVal  = document.getElementById('highVal');
 
 // ---------- Render sizing ----------
+let ponRun=null, ponStartPending=false, ponStartGeneration=0;
 let CELL = 44;            // px per cell (computed responsively)
 function computeCellSize(extraMode=!!order){
   const previousCell = CELL;
@@ -342,11 +337,12 @@ function computeCellSize(extraMode=!!order){
   }
   const cw = Math.floor(maxW / COLS);
   const ch = Math.floor(maxH / ROWS_VISIBLE);
-  CELL = Math.max(26, Math.min(100, Math.min(cw, ch)));
+  const displayCell=Math.max(26, Math.min(100, Math.min(cw, ch)));
+  CELL=ponRun?ponRun.proof.PON_CELL:displayCell;
   const W = CELL*COLS, H = CELL*ROWS_VISIBLE;
   const dpr = Math.min(window.devicePixelRatio||1, 2);
   boardCanvas.width = W*dpr; boardCanvas.height = H*dpr;
-  boardCanvas.style.width = W+'px'; boardCanvas.style.height = H+'px';
+  boardCanvas.style.width = (displayCell*COLS)+'px'; boardCanvas.style.height = (displayCell*ROWS_VISIBLE)+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(extraMode && order && CELL!==previousCell){
     const ratio=CELL/previousCell;raiseOffset*=ratio;raiseSpeed=CELL*order.speed;
@@ -532,7 +528,7 @@ function makeNextRow(){
   for(let c=0;c<COLS;c++){
     let tries=0, t;
     do{
-      t = avail[(Math.random()*avail.length)|0];
+      t = avail[(ponBoardRandom()*avail.length)|0];
       tries++;
     }while(tries<40 && badPlacement(row, c, t));
     row[c]=t;
@@ -566,7 +562,7 @@ function initGrid(){
     for(let c=0;c<COLS;c++){
       let tries=0, t;
       do{
-        t = avail[(Math.random()*avail.length)|0]; tries++;
+        t = avail[(ponBoardRandom()*avail.length)|0]; tries++;
       }while(tries<40 && wouldMatchAt(r,c,t));
       grid[r][c]=newCell(t);
     }
@@ -586,7 +582,27 @@ function wouldMatchAt(r,c,t){
 }
 
 // ---------- Game flow ----------
-function startGame(mode,first=1){
+function ponBoardRandom(){ return ponRun ? ponRun.random() : Math.random(); }
+function recordPon(op,c,r){
+  if(!ponRun || gameState!=='playing' || ponRun.invalid)return;
+  const {actions,ticks,proof}=ponRun;
+  if(actions.length>=proof.PON_MAX_ACTIONS){ponRun.invalid=true;return;}
+  actions.push(op===6?[ticks,op,c,r]:[ticks,op]);
+}
+async function beginPonEndless(){
+  if(ponStartPending)return;startBGM();
+  ponStartPending=true;const generation=++ponStartGeneration;
+  let online,proof;
+  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs')]),new Promise(resolve=>setTimeout(()=>resolve([null,null]),2400))]);}}catch{}
+  finally{if(generation===ponStartGeneration)ponStartPending=false;}
+  if(generation!==ponStartGeneration)return;
+  const random=online&&proof?.createPonRandom(online.seed);
+  startGame('endless',1,random?{proof,random,ticket:online.ticket,expiry:online.expiry,ticks:0,acc:0,actions:[],invalid:false}:null);
+}
+function startGame(mode,first=1,ranked=null){
+  ++ponStartGeneration;ponStartPending=false;ponRun=ranked;
+  if(mode==='endless' || !mode && gameMode==='endless')computeCellSize();
+  if(ponRun){needMatchCheck=false;pendingActiveChain=false; lastTime=0;}
   if(mode) gameMode=mode;
   high = gameMode==='stage' ? (first>STAGE_MAX?highExtra:highStage) : highEndless;
   order=null;tally=null;released=null;goalTextKey='';
@@ -629,6 +645,7 @@ function gameOver(){
   if(order)highExtra=high; else if(gameMode==='stage') highStage=high; else highEndless=high;
   document.getElementById('finalScore').textContent = score;
   document.getElementById('gameoverScreen').classList.remove('hidden');
+  window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:1,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);
   updateHUD();
   stopBGM();
   charNotify('gameover');
@@ -679,6 +696,7 @@ function allClear(){
   document.getElementById('allToExtraBtn').hidden=!!order;
   document.getElementById('allClearScore').textContent = score;
   document.getElementById('allclearScreen').classList.remove('hidden');
+  window.sushiRankResult?.('allclearScreen',(order?'extra':gameMode),score);
   // keep characters celebrating
   charNotify('chain', 99);
 }
@@ -694,12 +712,15 @@ function clampCursor(){
   cursor.r = Math.max(0, Math.min(ROWS-2, cursor.r)); // can't target the incoming row (ROWS-1)
 }
 function moveCursor(dx,dy){
+  if(ponRun && gameState!=='playing')return;
+  if(ponRun)recordPon(dx<0?0:dx>0?1:dy<0?2:3);
   cursor.c += dx; cursor.r += dy; clampCursor();
 }
 
 // ---------- Swap ----------
 function trySwap(){
   if(gameState!=='playing') return;
+  recordPon(4);
   const r=cursor.r, c=cursor.c;
   const a = grid[r][c], b = grid[r][c+1];
   // Can't swap if either is mid-animation (match/pop/fall) — but allow swapping
@@ -721,6 +742,7 @@ function trySwap(){
 // ---------- Manual raise ----------
 function manualRaise(){
   if(gameState!=='playing') return;
+  recordPon(5);
   if(isBusy()) return; // don't manual-raise during resolve
   if(raiseLockTimer>0) return;
   raiseOffset += CELL; // will be normalized in update -> commits a row
@@ -1329,8 +1351,9 @@ function showPopup(cells,text,color,scale){
   const {x,y}=centroidPx(cells);
   const el=document.createElement('div');
   el.className='pop'; el.textContent=text;
-  el.style.left=x+'px'; el.style.top=(y-CELL*0.3)+'px';
-  el.style.color=color; el.style.fontSize=(CELL*0.42*(scale||1))+'px';
+  const projection=ponRun?boardCanvas.clientWidth/(COLS*CELL):1;
+  el.style.left=(x*projection)+'px'; el.style.top=((y-CELL*0.3)*projection)+'px';
+  el.style.color=color; el.style.fontSize=(CELL*0.42*projection*(scale||1))+'px';
   popLayer.appendChild(el);
   setTimeout(()=>el.remove(),950);
 }
@@ -1338,8 +1361,9 @@ function showScorePopup(cells,text){
   const {x,y}=centroidPx(cells);
   const el=document.createElement('div');
   el.className='pop'; el.textContent=text;
-  el.style.left=x+'px'; el.style.top=y+'px';
-  el.style.color='#fff'; el.style.fontSize=(CELL*0.32)+'px';
+  const projection=ponRun?boardCanvas.clientWidth/(COLS*CELL):1;
+  el.style.left=(x*projection)+'px'; el.style.top=(y*projection)+'px';
+  el.style.color='#fff'; el.style.fontSize=(CELL*0.32*projection)+'px';
   popLayer.appendChild(el);
   setTimeout(()=>el.remove(),950);
 }
@@ -1366,7 +1390,14 @@ function loop(now){
   let dt = now-lastTime; lastTime=now;
   if(dt>60) dt=60; // clamp big gaps
   if(gameState==='playing'){
-    update(dt);
+    if(ponRun){
+      const p=ponRun;p.acc+=dt;
+      while(p.acc>=p.proof.PON_DT && gameState==='playing'){
+        p.acc-=p.proof.PON_DT;++p.ticks;
+        if(p.ticks>p.proof.PON_MAX_TICKS)p.invalid=true;
+        update(p.proof.PON_DT);
+      }
+    }else update(dt);
     updateHUD();
   }
   render();
@@ -1430,7 +1461,8 @@ boardCanvas.addEventListener('touchstart',e=>{
   if(gameState!=='playing') return;
   const t=e.touches[0];
   const rect=boardCanvas.getBoundingClientRect();
-  const x=t.clientX-rect.left, y=t.clientY-rect.top;
+  const scale=ponRun?CELL*COLS/rect.width:1;
+  const x=(t.clientX-rect.left)*scale, y=(t.clientY-rect.top)*scale;
   const c=Math.floor(x/CELL);
   const r=Math.floor((y+raiseOffset)/CELL);
   touchStart={x,y,c,r,moved:false};
@@ -1439,13 +1471,14 @@ boardCanvas.addEventListener('touchstart',e=>{
   cursor.c = Math.min(c, COLS-2);
   cursor.r = r;
   clampCursor();
+  recordPon(6,cursor.c,cursor.r);
   e.preventDefault();
 },{passive:false});
 boardCanvas.addEventListener('touchmove',e=>{
   if(!touchStart) return;
   const t=e.touches[0];
   const rect=boardCanvas.getBoundingClientRect();
-  const x=t.clientX-rect.left;
+  const x=(t.clientX-rect.left)*(ponRun?CELL*COLS/rect.width:1);
   const dx=x-touchStart.x;
   if(Math.abs(dx)>CELL*0.5 && !touchStart.moved){
     touchStart.moved=true;
@@ -1457,6 +1490,7 @@ boardCanvas.addEventListener('touchmove',e=>{
     }
     cursor.r=Math.max(0,Math.min(ROWS-2,touchStart.r));
     clampCursor();
+    recordPon(6,cursor.c,cursor.r);
     trySwap();
   }
   e.preventDefault();
@@ -1490,9 +1524,9 @@ function togglePause(){
 }
 
 // ---------- Buttons ----------
-document.getElementById('startStageBtn').onclick=()=>{ computeCellSize(); startGame('stage'); };
-document.getElementById('startEndlessBtn').onclick=()=>{ computeCellSize(); startGame('endless'); };
-document.getElementById('retryBtn').onclick=()=>{computeCellSize();if(order)beginExtra(stage);else startGame();};
+document.getElementById('startStageBtn').onclick=()=>{ ponRun=null;computeCellSize();startGame('stage'); };
+document.getElementById('startEndlessBtn').onclick=beginPonEndless;
+document.getElementById('retryBtn').onclick=()=>{if(gameMode==='endless')beginPonEndless();else{computeCellSize();if(order)beginExtra(stage);else startGame();}};
 document.getElementById('allToExtraBtn').onclick=()=>{if(gameState==='over' && stage===STAGE_MAX && !document.getElementById('allclearScreen').classList.contains('hidden'))beginExtra(11);};
 document.getElementById('titleExtraBtn').onclick=()=>{if(gameState==='title')beginExtra(document.getElementById('extraSelect').value);};
 document.getElementById('extraPlay').onclick=()=>{if(gameState!=='briefing')return;hideAll();gameState='playing';lastTime=0;updateHUD();};
@@ -1502,7 +1536,8 @@ document.getElementById('extraPause').onclick=()=>{if(order && gameState==='play
 document.getElementById('nextStageBtn').onclick=()=>{ nextStage(); };
 document.getElementById('resumeBtn').onclick=togglePause;
 function backToTitle(){
-  gameState='title';order=null;tally=null;released=null;updateOrderHud();checkTitle();
+  ++ponStartGeneration;ponStartPending=false;ponRun=null;
+  gameState='title';order=null;tally=null;released=null;computeCellSize();updateOrderHud();checkTitle();
   hideAll();
   document.getElementById('titleScreen').classList.remove('hidden');
   startBGM();
@@ -1535,5 +1570,8 @@ requestAnimationFrame(loop);
 
 })();
 </script>
+<script src="../score-client.js?v=ranking-1"></script>
+<script src="../rank-i18n.js?v=ranking-1"></script>
+<script src="../rank-preview.js?v=ranking-1"></script>
 </body>
 </html>
