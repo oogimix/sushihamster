@@ -8,5 +8,3 @@ summary: |
   - 💰 入場：¥1,500 + 1D
   - 🎧 出演DJ：Linopink b2b FRIENDS (ALL B2B)
 ---
-
-Linopinkのバースデーパーティー「ラブリシャス バースデーブラストⅣ」を下北沢MEIMEIで開催します！ 今回はLinopinkとFRIENDSのオールB2B。ドリンク代は別です。
