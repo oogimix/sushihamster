@@ -61,13 +61,14 @@ console.log('[gallery] init');
   // --- 描画 ---
   const seenYT = new Set(); // 動画ID重複ガード
   const byImgId = new Set();
-  const compactWidth = '208px';
-  const compactCard = fig => Object.assign(fig.style, {width: '100%', maxWidth: compactWidth, marginInline: 'auto'});
+  const orderedCards = []; // 新着順を保ったままリサイズ後も再配置する
 
   // ===== 列への振り分け（左→右、新しい順） =====
   // CSSのcolumn-countだと「左列を全部埋めてから右列」になり、新着が右列の途中から
   // 始まって見えてしまうので、JSで「その時点で一番短い列」に順番に入れていく。
-  const colCount = () => 2;
+  // サイドバー表示幅以上のPCは3列、スマホは2列。縦横すべて同じ列幅。
+  const desktopColumns = window.matchMedia('(min-width: 769px)');
+  const colCount = () => desktopColumns.matches ? 3 : 2;
 
   let cols = [];        // { el, h } の配列。h は推定の高さ（列幅=1 としたときの比率）
   function buildCols(n) {
@@ -82,7 +83,8 @@ console.log('[gallery] init');
   }
 
   // 画像の読み込みを待たずに済むよう、w/h から高さを見積もる
-  function place(fig, ratio) {
+  function place(fig, ratio, remember = true) {
+    if (remember) orderedCards.push({fig, ratio});
     let min = cols[0];
     for (const c of cols) if (c.h < min.h) min = c;
     fig.dataset.masonryRatio = ratio;
@@ -131,8 +133,6 @@ console.log('[gallery] init');
 
       const fig = document.createElement('figure');
       fig.className = 'card';
-      const isCompactIllustration = d.id === '13';
-      if (isCompactIllustration) compactCard(fig);
 
       const img = document.createElement('img');
       img.loading = 'lazy';
@@ -147,7 +147,7 @@ console.log('[gallery] init');
       if (d.src.full)   srcset.push(`${d.src.full} 1600w`);
       if (srcset.length) {
         img.srcset = srcset.join(', ');
-        img.sizes = isCompactIllustration ? compactWidth : '(max-width: 850px) calc(50vw - 16px), 380px';
+        img.sizes = '(max-width: 768px) calc(50vw - 24px), 250px';
       }
 
       const zoom = document.createElement('button');
@@ -173,7 +173,6 @@ console.log('[gallery] init');
       fig.className = 'card video';
       const isShort = v.short === true;
       const aspect = isShort ? '9 / 16' : '16 / 9';
-      if (isShort) compactCard(fig);
       fig.setAttribute('data-ytid', v.id);
       fig.setAttribute('aria-label', v.title || 'YouTube video');
 
@@ -226,6 +225,20 @@ console.log('[gallery] init');
   if (!wrap.querySelector('.card')) {
     wrap.innerHTML = '<p style="opacity:.6">ギャラリーに表示できる項目がありません</p>';
   }
+
+  // 列数が変わる時だけカードを移動。動画/画像のボタンや既存の表示状態は保持する。
+  const relayout = () => {
+    if (!wrap.isConnected) {
+      desktopColumns.removeEventListener('change', relayout);
+      return;
+    }
+    const n = colCount();
+    if (!orderedCards.length || n === cols.length) return;
+    buildCols(n);
+    orderedCards.forEach(({fig, ratio}) => place(fig, ratio, false));
+  };
+  desktopColumns.addEventListener('change', relayout);
+  window.addEventListener('hashchange', () => desktopColumns.removeEventListener('change', relayout), {once:true});
 
   // フェードイン（IO）
   try {
