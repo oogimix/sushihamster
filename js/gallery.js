@@ -61,6 +61,8 @@ console.log('[gallery] init');
   // --- 描画 ---
   const seenYT = new Set(); // 動画ID重複ガード
   const byImgId = new Set();
+  const compactWidth = '208px';
+  const compactCard = fig => Object.assign(fig.style, {width: '100%', maxWidth: compactWidth, marginInline: 'auto'});
 
   // ===== 列への振り分け（左→右、新しい順） =====
   // CSSのcolumn-countだと「左列を全部埋めてから右列」になり、新着が右列の途中から
@@ -100,6 +102,8 @@ console.log('[gallery] init');
 
       const fig = document.createElement('figure');
       fig.className = 'card';
+      const isCompactIllustration = d.id === '13';
+      if (isCompactIllustration) compactCard(fig);
 
       const img = document.createElement('img');
       img.loading = 'lazy';
@@ -114,7 +118,7 @@ console.log('[gallery] init');
       if (d.src.full)   srcset.push(`${d.src.full} 1600w`);
       if (srcset.length) {
         img.srcset = srcset.join(', ');
-        img.sizes = '(max-width: 700px) 100vw, 50vw';
+        img.sizes = isCompactIllustration ? compactWidth : '(max-width: 700px) 100vw, 50vw';
       }
 
       fig.appendChild(img);
@@ -129,7 +133,7 @@ console.log('[gallery] init');
       fig.className = 'card video';
       const isShort = v.short === true;
       const aspect = isShort ? '9 / 16' : '16 / 9';
-      if (isShort) Object.assign(fig.style, {width: '100%', maxWidth: '208px', marginInline: 'auto'});
+      if (isShort) compactCard(fig);
       fig.setAttribute('data-ytid', v.id);
       fig.setAttribute('aria-label', v.title || 'YouTube video');
 
