@@ -129,7 +129,7 @@ console.log('[gallery] init');
       fig.className = 'card video';
       const isShort = v.short === true;
       const aspect = isShort ? '9 / 16' : '16 / 9';
-      if (isShort) Object.assign(fig.style, {width: '100%', maxWidth: '192px', marginInline: 'auto'});
+      if (isShort) Object.assign(fig.style, {width: '100%', maxWidth: '208px', marginInline: 'auto'});
       fig.setAttribute('data-ytid', v.id);
       fig.setAttribute('aria-label', v.title || 'YouTube video');
 
