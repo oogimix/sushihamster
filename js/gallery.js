@@ -84,6 +84,7 @@ console.log('[gallery] init');
   function place(fig, ratio) {
     let min = cols[0];
     for (const c of cols) if (c.h < min.h) min = c;
+    fig.dataset.masonryRatio = ratio;
     min.el.appendChild(fig);
     min.h += ratio + 0.04; // 0.04 は余白ぶんの補正
   }
@@ -126,6 +127,9 @@ console.log('[gallery] init');
 
       const fig = document.createElement('figure');
       fig.className = 'card video';
+      const isShort = v.short === true;
+      const aspect = isShort ? '9 / 16' : '16 / 9';
+      if (isShort) Object.assign(fig.style, {width: '100%', maxWidth: '280px', marginInline: 'auto'});
       fig.setAttribute('data-ytid', v.id);
       fig.setAttribute('aria-label', v.title || 'YouTube video');
 
@@ -137,7 +141,7 @@ console.log('[gallery] init');
       thumb.src = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
       // 最低限の保険（CSS未読みでも崩れない）
       Object.assign(thumb.style, {
-        width: '100%', display: 'block', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: '10px'
+        width: '100%', display: 'block', aspectRatio: aspect, objectFit: 'cover', borderRadius: '10px'
       });
 
       const overlay = document.createElement('div');
@@ -152,7 +156,7 @@ console.log('[gallery] init');
         const box = document.createElement('div');
         box.className = 'video-box';
         Object.assign(box.style, {
-          position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: '10px'
+          position: 'relative', width: '100%', aspectRatio: aspect, overflow: 'hidden', borderRadius: '10px'
         });
 
         const iframe = document.createElement('iframe');
@@ -169,7 +173,7 @@ console.log('[gallery] init');
         this.appendChild(box);
       });
 
-      place(fig, 9 / 16); // 動画カードは16:9固定
+      place(fig, isShort ? 16 / 9 : 9 / 16);
     }
   }
 
@@ -187,10 +191,7 @@ console.log('[gallery] init');
       if (n === lastCols) return;
       lastCols = n;
       const cards = Array.from(wrap.querySelectorAll('.card'));
-      const ratios = cards.map(c => {
-        const img = c.querySelector('img');
-        return (img && img.width && img.height) ? img.height / img.width : 9 / 16;
-      });
+      const ratios = cards.map(c => Number(c.dataset.masonryRatio));
       buildCols(n);
       cards.forEach((c, i) => place(c, ratios[i]));
     }, 150);
