@@ -167,5 +167,18 @@
       "medium": "asset/gallery/thumb/12-medium.webp",
       "full": "asset/gallery/thumb/12-full.webp"
     }
+  },
+  {
+    "id": "13",
+    "title": "バイブス",
+    "w": 1125,
+    "h": 2000,
+    "ts": 1797433200000,
+    "date": "2026-12-17T00:00:00+09:00",
+    "src": {
+      "thumb": "asset/gallery/thumb/13-thumb.webp",
+      "medium": "asset/gallery/thumb/13-medium.webp",
+      "full": "asset/gallery/thumb/13-full.webp"
+    }
   }
 ]
