@@ -67,8 +67,7 @@ console.log('[gallery] init');
   // ===== 列への振り分け（左→右、新しい順） =====
   // CSSのcolumn-countだと「左列を全部埋めてから右列」になり、新着が右列の途中から
   // 始まって見えてしまうので、JSで「その時点で一番短い列」に順番に入れていく。
-  const BREAKPOINT = 850; // css/gallery.css のスマホ指定と合わせる
-  const colCount = () => (window.innerWidth < BREAKPOINT ? 1 : 2);
+  const colCount = () => 2;
 
   let cols = [];        // { el, h } の配列。h は推定の高さ（列幅=1 としたときの比率）
   function buildCols(n) {
@@ -89,6 +88,36 @@ console.log('[gallery] init');
     fig.dataset.masonryRatio = ratio;
     min.el.appendChild(fig);
     min.h += ratio + 0.04; // 0.04 は余白ぶんの補正
+  }
+
+  function openMedia(trigger, label, media, kind) {
+    if (document.querySelector('dialog.gallery-viewer[open]')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'gallery-viewer gallery-viewer--' + kind;
+    dialog.setAttribute('aria-label', label);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'gallery-viewer-close';
+    close.textContent = '×';
+    const l = document.documentElement.lang.split('-')[0];
+    close.setAttribute('aria-label', ({ja:'閉じる',ko:'닫기',zh:'关闭',id:'Tutup',pt:'Fechar',es:'Cerrar',fr:'Fermer',de:'Schließen',it:'Chiudi'})[l] || 'Close');
+    dialog.append(close, media);
+    const onRoute = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      window.removeEventListener('hashchange', onRoute);
+      dialog.remove();
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
+    }, {once:true});
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    close.focus({preventScroll:true});
+    window.addEventListener('hashchange', onRoute, {once:true});
   }
 
   buildCols(colCount());
@@ -118,10 +147,21 @@ console.log('[gallery] init');
       if (d.src.full)   srcset.push(`${d.src.full} 1600w`);
       if (srcset.length) {
         img.srcset = srcset.join(', ');
-        img.sizes = isCompactIllustration ? compactWidth : '(max-width: 700px) 100vw, 50vw';
+        img.sizes = isCompactIllustration ? compactWidth : '(max-width: 850px) calc(50vw - 16px), 380px';
       }
 
-      fig.appendChild(img);
+      const zoom = document.createElement('button');
+      zoom.type = 'button';
+      zoom.className = 'gallery-zoom';
+      zoom.setAttribute('aria-label', d.alt || d.title || 'Image');
+      zoom.appendChild(img);
+      zoom.addEventListener('click', () => {
+        const full = new Image();
+        full.alt = img.alt;
+        full.src = d.src.full || d.src.medium || d.src.thumb;
+        openMedia(zoom, zoom.getAttribute('aria-label'), full, 'image');
+      });
+      fig.appendChild(zoom);
       place(fig, (d.w && d.h) ? d.h / d.w : 0.75);
     } else if (it.kind === 'video') {
       const v = it.data;
@@ -150,7 +190,9 @@ console.log('[gallery] init');
 
       const overlay = document.createElement('div');
       overlay.className = 'play-overlay';
-      overlay.innerHTML = '<button class="play-button"><div class="triangle"></div></button>';
+      overlay.innerHTML = '<button type="button" class="play-button"><div class="triangle"></div></button>';
+      const play = overlay.querySelector('button');
+      play.setAttribute('aria-label', v.title || 'YouTube video');
 
       fig.appendChild(thumb);
       fig.appendChild(overlay);
@@ -165,6 +207,7 @@ console.log('[gallery] init');
 
         const iframe = document.createElement('iframe');
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.title = v.title || 'YouTube video';
         iframe.allowFullscreen = true;
         iframe.loading = 'lazy';
         iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
@@ -173,8 +216,7 @@ console.log('[gallery] init');
         });
 
         box.appendChild(iframe);
-        this.innerHTML = '';
-        this.appendChild(box);
+        openMedia(play, iframe.title, box, isShort ? 'short' : 'video');
       });
 
       place(fig, isShort ? 16 / 9 : 9 / 16);
@@ -184,22 +226,6 @@ console.log('[gallery] init');
   if (!wrap.querySelector('.card')) {
     wrap.innerHTML = '<p style="opacity:.6">ギャラリーに表示できる項目がありません</p>';
   }
-
-  // 画面幅が変わって列数が変わったら組み直す
-  let lastCols = cols.length;
-  let rid;
-  window.addEventListener('resize', () => {
-    clearTimeout(rid);
-    rid = setTimeout(() => {
-      const n = colCount();
-      if (n === lastCols) return;
-      lastCols = n;
-      const cards = Array.from(wrap.querySelectorAll('.card'));
-      const ratios = cards.map(c => Number(c.dataset.masonryRatio));
-      buildCols(n);
-      cards.forEach((c, i) => place(c, ratios[i]));
-    }, 150);
-  });
 
   // フェードイン（IO）
   try {

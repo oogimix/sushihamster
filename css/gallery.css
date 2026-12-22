@@ -133,7 +133,7 @@
 }
 
 /* 中央寄せ：他ページの本文幅(760px)に合わせる
-   ※ 列数は js/gallery.js が画面幅から決める（850px未満=1列 / それ以上=2列） */
+   ※ スマホ・PCとも2列。画像、動画はタップで拡大。 */
 #page-content #gallery.masonry{
   box-sizing: border-box;
   width: 100%;
@@ -147,5 +147,45 @@
   #page-content #gallery.masonry{
     max-width: 100%;
     padding: 0 12px;
+  }
+}
+
+/* Gallery detail viewer — tap media to see it larger */
+.gallery-zoom{
+  display:block;width:100%;padding:0;border:0;background:none;
+  cursor:zoom-in;
+}
+.gallery-zoom:focus-visible,.card.video .play-button:focus-visible{
+  outline:3px solid #ff7bbd;outline-offset:-3px;
+}
+.gallery-viewer{
+  width:min(calc(100vw - 24px),760px);max-width:none;
+  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  overflow:auto;margin:auto;padding:8px;border:0;border-radius:12px;
+  background:#170e1d;color:#fff;box-sizing:border-box;
+}
+.gallery-viewer::backdrop{background:rgb(0 0 0 / .78)}
+.gallery-viewer-close{
+  display:block;margin:0 0 4px auto;width:44px;height:44px;
+  border:0;border-radius:8px;font-size:26px;line-height:1;cursor:pointer;
+}
+.gallery-viewer--short{
+  width:min(calc(100vw - 24px),380px,calc(56.25dvh - 31.25px));
+  min-width:min(calc(100vw - 24px),216px);
+}
+.gallery-viewer--video{
+  width:min(calc(100vw - 24px),760px,calc(177.78dvh - 133.33px));
+  min-width:min(calc(100vw - 24px),216px);
+}
+.gallery-viewer--video .video-box{min-height:200px}
+.gallery-viewer>img{
+  display:block;width:auto;max-width:100%;
+  max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);
+  height:auto;margin:auto;object-fit:contain;
+}
+@media (max-width:480px){
+  #page-content #gallery.masonry .play-button{width:48px;height:36px}
+  #page-content #gallery.masonry .play-button .triangle{
+    border-left-width:14px;border-top-width:9px;border-bottom-width:9px;
   }
 }
