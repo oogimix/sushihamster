@@ -1505,3 +1505,14 @@ table.link-table tbody tr:hover {
     overflow-y: auto;
   }
 }
+
+/* スマホ版：既存のメニューバーだけ画面上部に追従 */
+@media (max-width: 768px) {
+  body { height: auto; }
+  .mobile-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+}
