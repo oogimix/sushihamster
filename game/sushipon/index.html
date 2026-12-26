@@ -645,7 +645,7 @@ function gameOver(){
   if(order)highExtra=high; else if(gameMode==='stage') highStage=high; else highEndless=high;
   document.getElementById('finalScore').textContent = score;
   document.getElementById('gameoverScreen').classList.remove('hidden');
-  window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:1,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);
+  try{window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:1,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);}catch(error){console.warn('Ranking result unavailable',error);}
   updateHUD();
   stopBGM();
   charNotify('gameover');
@@ -696,7 +696,7 @@ function allClear(){
   document.getElementById('allToExtraBtn').hidden=!!order;
   document.getElementById('allClearScore').textContent = score;
   document.getElementById('allclearScreen').classList.remove('hidden');
-  window.sushiRankResult?.('allclearScreen',(order?'extra':gameMode),score);
+  try{window.sushiRankResult?.('allclearScreen',(order?'extra':gameMode),score);}catch(error){console.warn('Ranking result unavailable',error);}
   // keep characters celebrating
   charNotify('chain', 99);
 }
@@ -1572,6 +1572,6 @@ requestAnimationFrame(loop);
 </script>
 <script src="../score-client.js?v=ranking-1"></script>
 <script src="../rank-i18n.js?v=ranking-1"></script>
-<script src="../rank-preview.js?v=ranking-1"></script>
+<script src="../rank-preview.js?v=ranking-2"></script>
 </body>
 </html>
