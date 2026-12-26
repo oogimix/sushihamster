@@ -152,7 +152,7 @@ function create(screen,name){
  b.setResult=s=>{
   if(s.run?.ticket&&s.run.ticket===b.s.run?.ticket)return;
   b.s=s;b.expanded=false;form.hidden=true;input.value='';say('');
-  const t=best(s); if(t===null||s.score>t)put(key(s,'best'),s.score);
+  const previousBest=best(s); if(previousBest===null||s.score>previousBest)put(key(s,'best'),s.score);
   updateAll();
   if(!s.demo){
    b.refresh();
