@@ -140,7 +140,10 @@ window.addEventListener('unhandledrejection', e=>{
 </style>
 <link rel="stylesheet" href="../arcade.css?v=6">
 <style>
-  #extraEntry[hidden],#extraHud[hidden],#allToExtraBtn[hidden]{display:none!important}
+  #extraEntry[hidden],#extraHud[hidden],#allToExtraBtn[hidden],.pon-rank-start[hidden],#rankRoundNotice[hidden]{display:none!important}
+  .pon-rank-start{max-width:min(90%,360px);padding:6px 9px;border:1px solid var(--rule);border-radius:7px;background:var(--cream);font-size:12px;color:var(--ink);line-height:1.4;}
+  .pon-rank-start button{margin-top:5px;padding:6px 10px;font-size:12px}
+  #rankRoundNotice{max-width:min(90%,360px);font-size:12px;line-height:1.4;color:var(--ink);background:var(--cream2);padding:5px 8px;border-radius:7px;}
   #extraEntry{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
   #extraEntry .btn,#extraSelect{font:inherit;font-size:14px;padding:7px 12px}
   #extraSelect{max-width:12em;background:var(--cream);color:var(--ink);border:1px solid var(--rule);border-radius:5px}
@@ -193,6 +196,7 @@ window.addEventListener('unhandledrejection', e=>{
           <div class="subtitle">鮨をいれかえ そろえるパズル</div>
           <button class="btn bigbtn" id="startStageBtn">ステージクリア</button>
           <button class="btn wood" id="startEndlessBtn" style="font-size:15px;padding:10px 24px;">エンドレス</button>
+          <div class="pon-rank-start" id="rankTitleNotice" hidden><span role="status">ランキングに接続できません。もう一度エンドレスを押して再接続できます。</span><br><button class="btn wood" type="button" id="rankTitleLocal">記録なしで遊ぶ</button></div>
           <div id="extraEntry" hidden><select aria-label="おかわりの開始面" id="extraSelect"></select><button class="btn" id="titleExtraBtn">おかわりで遊ぶ</button></div>
           <div class="howto">
             <b>あそびかた</b><br>
@@ -219,8 +223,10 @@ window.addEventListener('unhandledrejection', e=>{
           <div class="title" style="font-size:34px">ゲームオーバー</div>
           <div>スコア</div>
           <div class="scoreBig" id="finalScore">0</div>
+          <div id="rankRoundNotice" role="status" hidden></div>
           <div id="newHigh" class="subtitle hidden" style="color:var(--aka);font-weight:bold">🎉 ハイスコア更新！</div>
           <button class="btn bigbtn" id="retryBtn">リトライ</button>
+          <div class="pon-rank-start" id="rankRetryNotice" hidden><span role="status">ランキングに接続できません。リトライを押して再接続できます。</span><br><button class="btn wood" type="button" id="rankRetryLocal">記録なしで遊ぶ</button></div>
           <button class="btn wood" id="toTitleBtn">タイトルへ</button>
         </div>
 
@@ -594,21 +600,34 @@ function ponBoardRandom(){ return ponRun ? ponRun.random() : Math.random(); }
 function recordPon(op,c,r){
   if(!ponRun || gameState!=='playing' || ponRun.invalid)return;
   const {actions,ticks,proof}=ponRun;
-  if(actions.length>=proof.PON_MAX_ACTIONS){ponRun.invalid=true;return;}
+  if(actions.length>=proof.PON_MAX_ACTIONS){ponRun.invalid=true;ponRun.invalidReason="actions";return;}
   actions.push(op===6?[ticks,op,c,r]:[ticks,op]);
 }
+function hidePonStartNotices(){
+  document.getElementById('rankTitleNotice').hidden=true;
+  document.getElementById('rankRetryNotice').hidden=true;
+}
 async function beginPonEndless(){
-  if(ponStartPending)return;startBGM();
+  if(ponStartPending)return;
+  const fromRetry=gameState==='over';
+  const button=document.getElementById(fromRetry?'retryBtn':'startEndlessBtn');
+  const originalLabel=button.textContent;
+  hidePonStartNotices();button.disabled=true;button.textContent='ランキング接続中…';
   ponStartPending=true;const generation=++ponStartGeneration;
-  let online,proof;
-  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs?v=smooth3')]),new Promise(resolve=>setTimeout(()=>resolve([null,null]),2400))]);}}catch{}
-  finally{if(generation===ponStartGeneration)ponStartPending=false;}
+  let online,proof,timeout;
+  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs?v=rankfix')]),new Promise(resolve=>{timeout=setTimeout(()=>resolve([null,null]),12000);})]);}}catch{}
+  finally{clearTimeout(timeout);button.disabled=false;button.textContent=originalLabel;if(generation===ponStartGeneration)ponStartPending=false;}
   if(generation!==ponStartGeneration)return;
   const random=online&&proof?.createPonRandom(online.seed);
-  startGame('endless',1,random?{proof,random,ticket:online.ticket,expiry:online.expiry,ticks:0,acc:0,actions:[],invalid:false}:null);
+  if(!random){document.getElementById(fromRetry?'rankRetryNotice':'rankTitleNotice').hidden=false;return;}
+  startGame('endless',1,{proof,random,ticket:online.ticket,expiry:online.expiry,ticks:0,acc:0,actions:[],invalid:false});
+}
+function beginLocalEndless(){
+  if(ponStartPending)return;
+  startGame('endless',1,null);
 }
 function startGame(mode,first=1,ranked=null){
-  cancelBoardTouch();++ponStartGeneration;ponStartPending=false;ponRun=ranked;
+  cancelBoardTouch();hidePonStartNotices();++ponStartGeneration;ponStartPending=false;ponRun=ranked;
   manualRaiseHeld=false;manualRaiseRemaining=0;manualRaiseCredit=0;
   if(mode==='endless' || !mode && gameMode==='endless')computeCellSize();
   if(ponRun){needMatchCheck=false;pendingActiveChain=false; lastTime=0;}
@@ -655,6 +674,14 @@ function gameOver(){
   else document.getElementById('newHigh').classList.add('hidden');
   if(order)highExtra=high; else if(gameMode==='stage') highStage=high; else highEndless=high;
   document.getElementById('finalScore').textContent = score;
+  hidePonStartNotices();
+  const rankNotice=document.getElementById('rankRoundNotice');rankNotice.textContent='';
+  if(gameMode==='endless'){
+    if(!ponRun)rankNotice.textContent='記録なしで開始したプレイです。次回エンドレス開始時にランキングへ接続してください。';
+    else if(ponRun.invalid)rankNotice.textContent=ponRun.invalidReason==='actions'?'ランキングの操作記録上限に達したため、今回は端末内のみの記録です。':'ランキングのプレイ時間上限に達したため、今回は端末内のみの記録です。';
+    else if(Number.isFinite(ponRun.expiry)&&Date.now()>ponRun.expiry)rankNotice.textContent='ランキング接続の有効期限を過ぎたため、今回は端末内のみの記録です。';
+  }
+  rankNotice.hidden=!rankNotice.textContent;
   document.getElementById('gameoverScreen').classList.remove('hidden');
   try{window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:3,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);}catch(error){console.warn('Ranking result unavailable',error);}
   updateHUD();
@@ -1434,7 +1461,7 @@ function loop(now){
       const p=ponRun;p.acc+=dt;
       while(p.acc>=p.proof.PON_DT && gameState==='playing'){
         p.acc-=p.proof.PON_DT;++p.ticks;
-        if(p.ticks>p.proof.PON_MAX_TICKS)p.invalid=true;
+        if(p.ticks>p.proof.PON_MAX_TICKS&&!p.invalid){p.invalid=true;p.invalidReason="time";}
         update(p.proof.PON_DT);
       }
     }else update(dt);
@@ -1598,6 +1625,8 @@ function togglePause(){
 // ---------- Buttons ----------
 document.getElementById('startStageBtn').onclick=()=>{ ponRun=null;computeCellSize();startGame('stage'); };
 document.getElementById('startEndlessBtn').onclick=beginPonEndless;
+document.getElementById('rankTitleLocal').onclick=beginLocalEndless;
+document.getElementById('rankRetryLocal').onclick=beginLocalEndless;
 document.getElementById('retryBtn').onclick=()=>{if(gameMode==='endless')beginPonEndless();else{computeCellSize();if(order)beginExtra(stage);else startGame();}};
 document.getElementById('allToExtraBtn').onclick=()=>{if(gameState==='over' && stage===STAGE_MAX && !document.getElementById('allclearScreen').classList.contains('hidden'))beginExtra(11);};
 document.getElementById('titleExtraBtn').onclick=()=>{if(gameState==='title')beginExtra(document.getElementById('extraSelect').value);};
@@ -1608,7 +1637,7 @@ document.getElementById('extraPause').onclick=()=>{if(order && gameState==='play
 document.getElementById('nextStageBtn').onclick=()=>{ nextStage(); };
 document.getElementById('resumeBtn').onclick=togglePause;
 function backToTitle(){
-  ++ponStartGeneration;ponStartPending=false;ponRun=null;cancelBoardTouch();
+  ++ponStartGeneration;ponStartPending=false;ponRun=null;cancelBoardTouch();hidePonStartNotices();
   gameState='title';order=null;tally=null;released=null;stopTimer=0;computeCellSize();updateHUD();checkTitle();
   hideAll();
   document.getElementById('titleScreen').classList.remove('hidden');
@@ -1643,7 +1672,7 @@ requestAnimationFrame(loop);
 
 })();
 </script>
-<script src="../score-client.js?v=ranking-1"></script>
+<script src="../score-client.js?v=rankfix"></script>
 <script src="../rank-i18n.js?v=ranking-1"></script>
 <script src="../rank-preview.js?v=ranking-2"></script>
 </body>
