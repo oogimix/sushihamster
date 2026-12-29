@@ -1,7 +1,7 @@
 // Generated from the Sushi Pon Endless game rules; no browser dependencies.
 export const PON_DT=16, PON_CELL=44, PON_MAX_TICKS=37500, PON_MAX_ACTIONS=2800;
 export function createPonRandom(seed){ let a; if(typeof seed==="number") a=seed>>>0; else if(typeof seed==="string" && seed.length<=128 && seed.length){ a=2166136261; for(let i=0;i<seed.length;i++) a=Math.imul(a^seed.charCodeAt(i),16777619)>>>0; } else return null; return ()=>{a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}; }
-export function createPonRun(seed){ const random=createPonRandom(seed); if(!random)return null;
+export function createPonRun(seed,version=1){ const random=createPonRandom(seed); if(!random)return null;
 const COLS = 6;
 const ROWS_VISIBLE = 9;      // visible rows
 const ROWS = ROWS_VISIBLE + 1; // +1 incoming row at bottom (partial)
@@ -358,12 +358,17 @@ function update(dt){
 
   if(order && !needMatchCheck && !isBusy() && remainingGoals()){stageClear();return;}
 
-  // STOP timer (pause raising during resolve)
+  // Preserve legacy replay semantics for scores from older cached game pages.
   const resolving = anyMatchingOrPopping() || anyFalling();
-  if(stopTimer>0) stopTimer -= dt;
+  const stopped = stopTimer > 0;
+  if(version===1){
+    if(stopTimer>0) stopTimer -= dt;
+  }else if(!resolving && stopped){
+    stopTimer = Math.max(0, stopTimer - dt);
+  }
 
   // Raising
-  if(!resolving && stopTimer<=0){
+  if(!resolving && (version===1 ? stopTimer<=0 : !stopped)){
     raiseOffset += raiseSpeed * dt/1000;
   }
   // commit a row when offset exceeds a cell
@@ -377,7 +382,7 @@ function update(dt){
   }
 
   // danger / game over
-  handleDanger(dt, resolving);
+  handleDanger(dt, resolving || (version===2 && stopped));
 
   // particles
   stepParticles(dt);
@@ -469,16 +474,16 @@ function handleDanger(dt, resolving){
     if(!resolving) dangerTimer += dt*0.4;
   }
 
-  if(dangerTimer>=grace){ gameOver(); }
+  if((version===1 || !resolving) && dangerTimer>=grace){ gameOver(); }
 }
 initGrid();nextRow=makeNextRow();
 return { act(op,c,r){ if(gameState!=="playing")return; if(op===0)moveCursor(-1,0); else if(op===1)moveCursor(1,0); else if(op===2)moveCursor(0,-1); else if(op===3)moveCursor(0,1); else if(op===4)trySwap(); else if(op===5)manualRaise(); else if(op===6){cursor.c=c;cursor.r=r;clampCursor();}}, step(){update(PON_DT);}, get score(){return score;}, get over(){return gameState==="over";} };
 }
 export function verifyPon(replay,{mode,seed,duration}={}){
- if(mode!=="endless" || !replay || replay.v!==1 || !Number.isInteger(replay.ticks) || replay.ticks<1 || replay.ticks>PON_MAX_TICKS || !Array.isArray(replay.actions) || replay.actions.length>PON_MAX_ACTIONS || !Number.isFinite(duration) || duration+300<replay.ticks*PON_DT) return false;
+ if(mode!=="endless" || !replay || (replay.v!==1 && replay.v!==2) || !Number.isInteger(replay.ticks) || replay.ticks<1 || replay.ticks>PON_MAX_TICKS || !Array.isArray(replay.actions) || replay.actions.length>PON_MAX_ACTIONS || !Number.isFinite(duration) || duration+300<replay.ticks*PON_DT) return false;
  let prev=-1, n=0;
  for(const a of replay.actions){if(!Array.isArray(a)||a.length<2||!Number.isInteger(a[0])||a[0]<prev||a[0]<0||a[0]>=replay.ticks||!Number.isInteger(a[1])||a[1]<0||a[1]>6)return false; const absolute=a[1]===6; if(absolute?(a.length!==4||!Number.isInteger(a[2])||a[2]<0||a[2]>4||!Number.isInteger(a[3])||a[3]<0||a[3]>8):a.length!==2)return false; n=a[0]===prev?n+1:1;if(n>16)return false;prev=a[0];}
- const run=createPonRun(seed);if(!run)return false;let i=0;
+ const run=createPonRun(seed,replay.v);if(!run)return false;let i=0;
  for(let tick=0;tick<replay.ticks;tick++){if(run.over)return false;while(i<replay.actions.length&&replay.actions[i][0]===tick){const [,op,c,r]=replay.actions[i++];run.act(op,c,r);}run.step();}
  return run.over?{score:run.score}:false;
 }
