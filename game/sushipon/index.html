@@ -155,15 +155,6 @@ window.addEventListener('unhandledrejection', e=>{
   #extraTargets{max-width:28em;font-weight:700;line-height:1.65}
   #extraName{font-size:clamp(25px,7vw,38px)}
   #extraStage{font-size:14px;font-weight:700;color:var(--aka)}
-  #touchModeChoice{display:none;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;}
-  #touchModeSelect{font:inherit;max-width:100%;padding:7px 8px;color:var(--ink);background:var(--cream);border:1px solid var(--rule);border-radius:7px;}
-  @media(any-pointer:coarse),(max-aspect-ratio:1/1){#touchModeChoice{display:flex}}
-  body.pon-buttons #controls{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;flex-wrap:wrap;max-width:420px}
-  body.pon-buttons #controls .dpad,body.pon-buttons #controls .touch-actions{display:flex!important;flex-direction:row!important;gap:4px!important;align-items:center;justify-content:center}
-  body.pon-buttons #controls .dpad .sp{display:none}
-  body.pon-buttons #controls .btn{min-height:40px;min-width:36px;padding:5px 7px;font-size:14px;border-radius:9px;touch-action:manipulation}
-  body.pon-buttons #controls .dpad .btn{font-size:16px;padding:0;width:38px}
-  body.pon-buttons #controls [data-act="swap"]{min-width:50px}
   #board{touch-action:none}
 </style>
 <link rel="stylesheet" href="../rank-preview.css?v=ranking-1">
@@ -203,7 +194,6 @@ window.addEventListener('unhandledrejection', e=>{
           <button class="btn bigbtn" id="startStageBtn">ステージクリア</button>
           <button class="btn wood" id="startEndlessBtn" style="font-size:15px;padding:10px 24px;">エンドレス</button>
           <div id="extraEntry" hidden><select aria-label="おかわりの開始面" id="extraSelect"></select><button class="btn" id="titleExtraBtn">おかわりで遊ぶ</button></div>
-          <label id="touchModeChoice" for="touchModeSelect">スマホ操作 <select id="touchModeSelect" aria-label="スマホ操作方式"><option value="flick">フリックで入替（従来）</option><option value="buttons">カーソル＋入替ボタン</option></select></label>
           <div class="howto">
             <b>あそびかた</b><br>
             ・通常10面クリアで「おかわり」全20面が遊べます<br>
@@ -211,7 +201,7 @@ window.addEventListener('unhandledrejection', e=>{
             ・タテかヨコに同じ鮨が3つ以上で消える<br>
             ・消えて落ちたパネルがまた揃うと<b>連鎖</b>！<br>
             <b>PC:</b> 矢印=移動 / Space/Z/X=入替 / Shift=せり上げ / P=ポーズ<br>
-            <b>スマホ:</b> タップで白枠を移動。フリック入替または「カーソル＋入替ボタン」を選べます。
+            <b>スマホ:</b> パネルをタップして白枠を移動、左右フリックで入替。
           </div>
         </div>
 
@@ -260,7 +250,7 @@ window.addEventListener('unhandledrejection', e=>{
           <button class="btn wood" data-act="down">▼</button>
           <button class="btn wood" data-act="right">▶</button>
         </div>
-        <div class="touch-actions" style="display:flex;flex-direction:column;gap:6px;justify-content:center;">
+        <div style="display:flex;flex-direction:column;gap:6px;justify-content:center;">
           <button class="btn" data-act="swap">入替</button>
           <button class="btn wood" data-act="raise">せり上げ</button>
           <button class="btn wood" data-act="pause">⏸</button>
@@ -332,14 +322,6 @@ const highVal  = document.getElementById('highVal');
 // ---------- Render sizing ----------
 let ponRun=null, ponStartPending=false, ponStartGeneration=0;
 let CELL = 44;            // px per cell (computed responsively)
-let touchMode='flick';
-try{if(localStorage.getItem('sushipon.touch-mode.v1')==='buttons')touchMode='buttons';}catch(_){}
-const touchModeSelect=document.getElementById('touchModeSelect');
-function updateTouchMode(){
-  touchModeSelect.value=touchMode;
-  document.body.classList.toggle('pon-buttons',touchMode==='buttons');
-}
-updateTouchMode();
 function computeCellSize(extraMode=!!order){
   const previousCell = CELL;
   // available area
@@ -357,10 +339,6 @@ function computeCellSize(extraMode=!!order){
     // Reserve the order strip and touch actions on short phones; never shrink the original modes.
     const headroom=portrait?(vh<=630?236:265):(vh<=510?146:284);
     maxH=Math.min(maxH,vh-headroom);maxW=Math.min(maxW,vw-24);
-  }
-  if(touchMode==='buttons'){
-    const reserve=portrait?((vw<340||vh<740)?100:82):94;
-    maxH-=reserve;
   }
   const cw = Math.floor(maxW / COLS);
   const ch = Math.floor(maxH / ROWS_VISIBLE);
@@ -1493,7 +1471,7 @@ function tickKeyRepeat(dt){
 
 // ---------- Input: touch on board ----------
 // The original default keeps fast immediate horizontal swaps; ambiguous or outward
-// gestures never swap in the opposite direction. The optional mode moves only.
+// gestures never swap in the opposite direction.
 let touchStart=null;
 function boardTouchPoint(t){
   const rect=boardCanvas.getBoundingClientRect();
@@ -1520,10 +1498,6 @@ boardCanvas.addEventListener('touchmove',e=>{
   if(gameState!=='playing'||!touchStart)return;
   if(e.touches.length!==1||e.touches[0].identifier!==touchStart.id){touchStart=null;e.preventDefault();return;}
   const p=boardTouchPoint(e.touches[0]), dx=p.x-touchStart.x, dy=p.y-touchStart.y;
-  if(touchMode==='buttons'){
-    // Keep drag movement cell-based; only the explicit swap button can exchange.
-    touchCursor(p.c,p.r);e.preventDefault();return;
-  }
   if(!touchStart.moved && Math.max(Math.abs(dx),Math.abs(dy))>CELL*0.5){
     touchStart.moved=true;
     // Lock the gesture at the first decisive motion; vertical/diagonal cancels it.
@@ -1540,12 +1514,6 @@ boardCanvas.addEventListener('touchmove',e=>{
 const cancelBoardTouch=()=>{touchStart=null;};
 boardCanvas.addEventListener('touchend',cancelBoardTouch,{passive:false});
 boardCanvas.addEventListener('touchcancel',cancelBoardTouch,{passive:false});
-touchModeSelect.addEventListener('change',()=>{
-  if(gameState!=='title'){updateTouchMode();return;}
-  touchStart=null;touchMode=touchModeSelect.value==='buttons'?'buttons':'flick';
-  try{localStorage.setItem('sushipon.touch-mode.v1',touchMode);}catch(_){}
-  updateTouchMode();computeCellSize();
-});
 
 // ---------- Control buttons ----------
 document.getElementById('controls').addEventListener('click',e=>{
