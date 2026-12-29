@@ -15,6 +15,8 @@ const LAND_SQUASH_MS = 110;
 const GAMEOVER_GRACE = 2000; // ms top-row overflow tolerated (reduced by level)
 const CELL=PON_CELL, gameMode="endless", order=null, stage=1, TYPE_COLORS={};
 let grid,nextRow,cursor={c:2,r:ROWS-4},score=0,level=1,raiseOffset=0,stopTimer=0,dangerTimer=0,elapsed=0,chainCounter=0,raiseLockTimer=0,needMatchCheck=false,pendingActiveChain=false,gameState="playing",stageRemain=0,raiseSpeed=baseRaiseSpeed();
+let manualRaiseHeld=false, manualRaiseRemaining=0, manualRaiseCredit=0;
+const MANUAL_RAISE_ROWS_PER_SEC=3.2;
 function playSwap(){}
 function playChain(){}
 function playCombo(){}
@@ -136,11 +138,35 @@ function trySwap(){
 
 function manualRaise(){
   if(gameState!=='playing') return;
+  if(version===3){queueManualRaise();return;}
   if(isBusy()) return; // don't manual-raise during resolve
   if(raiseLockTimer>0) return;
   raiseOffset += CELL; // will be normalized in update -> commits a row
   score += 1; // small bonus for manual raise
   raiseLockTimer = 120;
+}
+function queueManualRaise(){
+  if(isBusy()||raiseLockTimer>0||topRowOccupied())return;
+  manualRaiseRemaining=Math.max(manualRaiseRemaining,CELL);
+  raiseLockTimer=120;
+}
+function setManualRaiseHeld(held){
+  if(held===manualRaiseHeld)return;
+  if(held&&gameState!=='playing')return;
+  manualRaiseHeld=held;
+  if(held)manualRaiseRemaining=0;
+}
+function stepManualRaise(dt){
+  if(topRowOccupied()){manualRaiseRemaining=0;return false;}
+  if(!manualRaiseHeld&&manualRaiseRemaining<=0)return false;
+  if(isBusy())return false;
+  const maxDelta=CELL*MANUAL_RAISE_ROWS_PER_SEC*dt/1000;
+  const delta=manualRaiseHeld?maxDelta:Math.min(maxDelta,manualRaiseRemaining);
+  if(!manualRaiseHeld)manualRaiseRemaining=Math.max(0,manualRaiseRemaining-delta);
+  raiseOffset+=delta;
+  manualRaiseCredit+=delta;
+  while(manualRaiseCredit+1e-9>=CELL){manualRaiseCredit=Math.max(0,manualRaiseCredit-CELL);score++;}
+  return delta>0;
 }
 
 function isBusy(){
@@ -368,7 +394,8 @@ function update(dt){
   }
 
   // Raising
-  if(!resolving && (version===1 ? stopTimer<=0 : !stopped)){
+  const manuallyRaising=version===3&&stepManualRaise(dt);
+  if(!manuallyRaising && !resolving && (version===1 ? stopTimer<=0 : !stopped)){
     raiseOffset += raiseSpeed * dt/1000;
   }
   // commit a row when offset exceeds a cell
@@ -382,7 +409,7 @@ function update(dt){
   }
 
   // danger / game over
-  handleDanger(dt, resolving || (version===2 && stopped));
+  handleDanger(dt, resolving || (version>=2 && stopped));
 
   // particles
   stepParticles(dt);
@@ -477,13 +504,14 @@ function handleDanger(dt, resolving){
   if((version===1 || !resolving) && dangerTimer>=grace){ gameOver(); }
 }
 initGrid();nextRow=makeNextRow();
-return { act(op,c,r){ if(gameState!=="playing")return; if(op===0)moveCursor(-1,0); else if(op===1)moveCursor(1,0); else if(op===2)moveCursor(0,-1); else if(op===3)moveCursor(0,1); else if(op===4)trySwap(); else if(op===5)manualRaise(); else if(op===6){cursor.c=c;cursor.r=r;clampCursor();}}, step(){update(PON_DT);}, get score(){return score;}, get over(){return gameState==="over";} };
+return { act(op,c,r){ if(gameState!=="playing")return; if(op===0)moveCursor(-1,0); else if(op===1)moveCursor(1,0); else if(op===2)moveCursor(0,-1); else if(op===3)moveCursor(0,1); else if(op===4)trySwap(); else if(op===5)manualRaise(); else if(op===6){cursor.c=c;cursor.r=r;clampCursor();} else if(version===3&&op===7)setManualRaiseHeld(true); else if(version===3&&op===8)setManualRaiseHeld(false);}, step(){update(PON_DT);}, get score(){return score;}, get over(){return gameState==="over";} };
 }
 export function verifyPon(replay,{mode,seed,duration}={}){
- if(mode!=="endless" || !replay || (replay.v!==1 && replay.v!==2) || !Number.isInteger(replay.ticks) || replay.ticks<1 || replay.ticks>PON_MAX_TICKS || !Array.isArray(replay.actions) || replay.actions.length>PON_MAX_ACTIONS || !Number.isFinite(duration) || duration+300<replay.ticks*PON_DT) return false;
+ if(mode!=="endless" || !replay || (replay.v!==1 && replay.v!==2 && replay.v!==3) || !Number.isInteger(replay.ticks) || replay.ticks<1 || replay.ticks>PON_MAX_TICKS || !Array.isArray(replay.actions) || replay.actions.length>PON_MAX_ACTIONS || !Number.isFinite(duration) || duration+300<replay.ticks*PON_DT) return false;
  let prev=-1, n=0;
- for(const a of replay.actions){if(!Array.isArray(a)||a.length<2||!Number.isInteger(a[0])||a[0]<prev||a[0]<0||a[0]>=replay.ticks||!Number.isInteger(a[1])||a[1]<0||a[1]>6)return false; const absolute=a[1]===6; if(absolute?(a.length!==4||!Number.isInteger(a[2])||a[2]<0||a[2]>4||!Number.isInteger(a[3])||a[3]<0||a[3]>8):a.length!==2)return false; n=a[0]===prev?n+1:1;if(n>16)return false;prev=a[0];}
+ for(const a of replay.actions){if(!Array.isArray(a)||a.length<2||!Number.isInteger(a[0])||a[0]<prev||a[0]<0||a[0]>=replay.ticks||!Number.isInteger(a[1])||a[1]<0||a[1]>(replay.v===3?8:6))return false; const absolute=a[1]===6; if(absolute?(a.length!==4||!Number.isInteger(a[2])||a[2]<0||a[2]>4||!Number.isInteger(a[3])||a[3]<0||a[3]>8):a.length!==2)return false; n=a[0]===prev?n+1:1;if(n>16)return false;prev=a[0];}
  const run=createPonRun(seed,replay.v);if(!run)return false;let i=0;
  for(let tick=0;tick<replay.ticks;tick++){if(run.over)return false;while(i<replay.actions.length&&replay.actions[i][0]===tick){const [,op,c,r]=replay.actions[i++];run.act(op,c,r);}run.step();}
  return run.over?{score:run.score}:false;
 }
+
