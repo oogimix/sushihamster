@@ -159,6 +159,9 @@ window.addEventListener('unhandledrejection', e=>{
   #extraName{font-size:clamp(25px,7vw,38px)}
   #extraStage{font-size:14px;font-weight:700;color:var(--aka)}
   #board{touch-action:none}
+  .arcade #pauseBtn{position:fixed;top:max(5px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:60;min-height:44px;min-width:88px;padding:6px 10px;font-size:13px;line-height:1.2;white-space:nowrap;touch-action:manipulation}
+  #pauseBtn[hidden],#pauseRankNote[hidden]{display:none!important}
+  #pauseRankNote{max-width:280px;font-size:12px;line-height:1.5;color:var(--ink)}
 </style>
 <link rel="stylesheet" href="../rank-preview.css?v=ranking-1">
 </head>
@@ -166,6 +169,7 @@ window.addEventListener('unhandledrejection', e=>{
 <a href="/" id="homeLink">&#127968; ホームへ</a>
 <audio id="bgmAudio" src="./bgm.mp3" loop preload="auto"></audio>
 <button id="bgmBtn" onclick="toggleBGM()" title="BGM">🔊</button>
+<button class="btn wood" type="button" id="pauseBtn" aria-label="一時停止" hidden>Ⅱ ポーズ</button>
 <div id="app">
   <div id="stage">
     <div class="cast-lineup" role="group" aria-label="sushihamster cast">
@@ -184,7 +188,7 @@ window.addEventListener('unhandledrejection', e=>{
         <div class="hudbox" id="remainBox" style="display:none;"><div class="lbl" id="remainLabel">のこり</div><div class="val" id="remainVal">0</div></div>
         <div class="hudbox"><div class="lbl">HIGH</div><div class="val" id="highVal">0</div></div>
       </div>
-      <aside id="extraHud" hidden aria-label="今のお題"><div class="extraHudHead"><span id="extraHudTitle"></span><div class="extraHudTools"><button type="button" id="extraRaise">↑ せり上げ</button><button type="button" id="extraPause">一時停止</button></div></div><span id="extraHudGoals"></span></aside>
+      <aside id="extraHud" hidden aria-label="今のお題"><div class="extraHudHead"><span id="extraHudTitle"></span><div class="extraHudTools"><button type="button" id="extraRaise">↑ せり上げ</button></div></div><span id="extraHudGoals"></span></aside>
       <div id="boardframe">
         <canvas id="board"></canvas>
         <div id="popLayer"></div>
@@ -205,7 +209,7 @@ window.addEventListener('unhandledrejection', e=>{
             ・タテかヨコに同じ鮨が3つ以上で消える<br>
             ・消えて落ちたパネルがまた揃うと<b>連鎖</b>！<br>
             <b>PC:</b> 矢印=移動 / Space/Z/X=入替 / Shift=せり上げ / P=ポーズ<br>
-            <b>スマホ:</b> タップで白枠を移動、左右フリックで入替。空いているマスを長押しでせり上げ。
+            <b>スマホ:</b> タップで白枠を移動、左右フリックで入替。空いているマスを長押しでせり上げ。左上のポーズで一時停止。
           </div>
         </div>
 
@@ -216,6 +220,7 @@ window.addEventListener('unhandledrejection', e=>{
         <div class="overlay hidden" id="pauseScreen">
           <div class="title" style="font-size:34px">ポーズ</div>
           <button class="btn bigbtn" id="resumeBtn">つづける</button>
+          <div id="pauseRankNote" hidden>長時間の中断でランキングの有効期限が切れる場合があります。</div>
           <button class="btn wood" id="quitBtn">タイトルへ</button>
         </div>
 
@@ -455,7 +460,7 @@ function goalText(counter){
   return parts;
 }
 function presentOrder(){
-  gameState='briefing';hideAll();
+  gameState='briefing';hideAll();updatePauseButton();
   document.getElementById('extraStage').textContent='おかわり　'+stage+' / '+BONUS_LAST;
   document.getElementById('extraName').textContent=order.name;
   document.getElementById('extraTargets').textContent=goalText(false).join('　／　');
@@ -751,7 +756,7 @@ function clampCursor(){
   cursor.r = Math.max(0, Math.min(ROWS-2, cursor.r)); // can't target the incoming row (ROWS-1)
 }
 function moveCursor(dx,dy){
-  if(ponRun && gameState!=='playing')return;
+  if(gameState!=='playing')return;
   if(ponRun)recordPon(dx<0?0:dx>0?1:dy<0?2:3);
   cursor.c += dx; cursor.r += dy; clampCursor();
 }
@@ -1430,7 +1435,13 @@ function showScorePopup(cells,text){
 }
 
 // ---------- HUD ----------
+function updatePauseButton(){
+  const button=document.getElementById('pauseBtn');
+  const hidden=gameState!=='playing';
+  if(button.hidden!==hidden)button.hidden=hidden;
+}
 function updateHUD(){
+  updatePauseButton();
   updateOrderHud();
   scoreVal.textContent=score; highVal.textContent=high;
   if(gameMode==='stage'){
@@ -1489,6 +1500,10 @@ window.addEventListener('keydown',e=>{
     return;
   }
   const k=e.key;
+  if(k==='p'||k==='P'||k==='Escape'){
+    e.preventDefault();togglePause();return;
+  }
+  if(gameState!=='playing')return;
   if(ARROW[k]){
     const [dx,dy]=ARROW[k];
     moveCursor(dx,dy);
@@ -1497,8 +1512,6 @@ window.addEventListener('keydown',e=>{
     trySwap();
   } else if(k==='Shift'||k==='l'||k==='L'){
     manualRaise();
-  } else if(k==='p'||k==='P'){
-    togglePause();
   }
 });
 window.addEventListener('keyup',e=>{ delete keyState[e.key]; });
@@ -1613,12 +1626,14 @@ function togglePause(){
   cancelBoardTouch();
   if(gameState==='playing'){
     gameState='paused';
+    for(const k in keyState){delete keyState[k];delete keyTimers[k];}
+    document.getElementById('pauseRankNote').hidden=!ponRun;
     document.getElementById('pauseScreen').classList.remove('hidden');
-    updateOrderHud();
+    updateHUD();
   } else if(gameState==='paused'){
     gameState='playing';
     document.getElementById('pauseScreen').classList.add('hidden');
-    lastTime=0;
+    lastTime=0;updateHUD();
   }
 }
 
@@ -1633,7 +1648,7 @@ document.getElementById('titleExtraBtn').onclick=()=>{if(gameState==='title')beg
 document.getElementById('extraPlay').onclick=()=>{if(gameState!=='briefing')return;hideAll();gameState='playing';lastTime=0;updateHUD();};
 document.getElementById('extraBack').onclick=backToTitle;
 document.getElementById('extraRaise').onclick=()=>{if(order && gameState==='playing')manualRaise();};
-document.getElementById('extraPause').onclick=()=>{if(order && gameState==='playing')togglePause();};
+document.getElementById('pauseBtn').onclick=()=>{if(gameState==='playing')togglePause();};
 document.getElementById('nextStageBtn').onclick=()=>{ nextStage(); };
 document.getElementById('resumeBtn').onclick=togglePause;
 function backToTitle(){
