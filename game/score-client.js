@@ -19,27 +19,32 @@ async function request(path,{body,timeout=2000,useToken=true,signal}={}){
  return r;
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',stop);}
 }
-async function participant(){
+async function participant(timeout=1200){
  if(token())return token();
- if(!pending)pending=request('participant',{body:{},useToken:false,timeout:1200}).then(({token})=>{transient=token;try{localStorage.setItem(tk,token)}catch{}return token;}).finally(()=>{pending=null;});
+ if(!pending)pending=request('participant',{body:{},useToken:false,timeout}).then(({token})=>{transient=token;try{localStorage.setItem(tk,token)}catch{}return token;}).finally(()=>{pending=null;});
  return pending;
 }
 window.sushiOnline={
- status:()=>status??(status=request('status',{timeout:1500,useToken:false}).catch(e=>{status=null;throw e;})),
+ status:(timeout=1500)=>status??(status=request('status',{timeout,useToken:false}).catch(e=>{status=null;throw e;})),
  async board(game,mode){return request('board?'+new URLSearchParams({game,mode}),{timeout:5000});},
  async start(game,mode){
+  const isPon=game==='sushipon', timeout=isPon?3500:1500;
   try{
-   const r=await this.status();if(!r.supported?.[game]?.includes(mode))return null;
-   await participant();return await request('start',{body:{game,mode},timeout:1500});
-  }catch(error){
-   // Credentials belong to this browser. If an abandoned anonymous ID was pruned,
-   // fall back locally now; the next eligible play can use a fresh registration.
-   if(error?.message==='no_participant'){transient=null;try{localStorage.removeItem(tk);localStorage.removeItem('sushiham.rank.v1.auto-consent');}catch{}}
-   return null;
-  }
+   const r=await this.status(timeout);if(!r.supported?.[game]?.includes(mode))return null;
+   await participant(isPon?3500:1200);
+   try{return await request('start',{body:{game,mode},timeout});}
+   catch(error){
+    if(error?.message!=='no_participant')throw error;
+    transient=null;try{localStorage.removeItem(tk);localStorage.removeItem('sushiham.rank.v1.auto-consent');}catch{}
+    if(!isPon)return null;
+    // Recover a pruned browser token once, before starting the game.
+    await participant(3500);return await request('start',{body:{game,mode},timeout});
+   }
+  }catch{return null;}
  },
  submit(run,name,signal){
   return request('submit',{body:{ticket:run.ticket,replay:run.replay,handle:name},timeout:7500,signal});
  }
 };
 })();
+
