@@ -201,7 +201,7 @@ window.addEventListener('unhandledrejection', e=>{
             ・タテかヨコに同じ鮨が3つ以上で消える<br>
             ・消えて落ちたパネルがまた揃うと<b>連鎖</b>！<br>
             <b>PC:</b> 矢印=移動 / Space/Z/X=入替 / Shift=せり上げ / P=ポーズ<br>
-            <b>スマホ:</b> パネルをタップして白枠を移動、左右フリックで入替。
+            <b>スマホ:</b> タップで白枠を移動、左右フリックで入替。空いているマスを長押しでせり上げ。
           </div>
         </div>
 
@@ -605,7 +605,7 @@ async function beginPonEndless(){
   startGame('endless',1,random?{proof,random,ticket:online.ticket,expiry:online.expiry,ticks:0,acc:0,actions:[],invalid:false}:null);
 }
 function startGame(mode,first=1,ranked=null){
-  ++ponStartGeneration;ponStartPending=false;ponRun=ranked;touchStart=null;
+  ++ponStartGeneration;ponStartPending=false;ponRun=ranked;cancelBoardTouch();
   if(mode==='endless' || !mode && gameMode==='endless')computeCellSize();
   if(ponRun){needMatchCheck=false;pendingActiveChain=false; lastTime=0;}
   if(mode) gameMode=mode;
@@ -644,6 +644,7 @@ function startStage(s){
 function baseRaiseSpeed(){ return CELL * 0.18; } // px/s baseline; scales with level
 
 function gameOver(){
+  cancelBoardTouch();
   gameState='over';
   if(score>high){ high=score; document.getElementById('newHigh').classList.remove('hidden'); }
   else document.getElementById('newHigh').classList.add('hidden');
@@ -663,6 +664,7 @@ function countEmptyCells(){
   return n;
 }
 function stageClear(){
+  cancelBoardTouch();
   gameState='over'; // freeze the board (stops raising / input)
   const bonus = 500*stage + countEmptyCells()*5;
   score += bonus;
@@ -1473,6 +1475,26 @@ function tickKeyRepeat(dt){
 // The original default keeps fast immediate horizontal swaps; ambiguous or outward
 // gestures never swap in the opposite direction.
 let touchStart=null;
+const HOLD_RAISE_MS=450, HOLD_REPEAT_MS=280;
+function stopHoldTimer(g){
+  if(g&&g.holdTimer!==undefined){clearTimeout(g.holdTimer);g.holdTimer=undefined;}
+}
+function cancelBoardTouch(){
+  stopHoldTimer(touchStart);touchStart=null;
+}
+function holdRaise(g){
+  g.holdTimer=undefined;
+  if(touchStart!==g||gameState!=='playing'||!g.holdEligible)return;
+  // Only a touch which began on an empty visible board cell can start raising.
+  if(!g.holding){
+    if(g.moved||g.r<0||g.r>=ROWS_VISIBLE||grid[g.r][g.c]){g.holdEligible=false;return;}
+    g.holding=true;g.moved=true;
+  }
+  // Don't add points or actions when the stack cannot actually rise.
+  if(topRowOccupied())return;
+  if(!isBusy()&&raiseLockTimer<=0&&raiseOffset<CELL)manualRaise();
+  if(touchStart===g&&g.holdEligible)g.holdTimer=setTimeout(()=>holdRaise(g),HOLD_REPEAT_MS);
+}
 function boardTouchPoint(t){
   const rect=boardCanvas.getBoundingClientRect();
   const x=(t.clientX-rect.left)*CELL*COLS/rect.width;
@@ -1487,18 +1509,26 @@ function touchCursor(c,r){
 }
 boardCanvas.addEventListener('touchstart',e=>{
   if(gameState!=='playing')return;
-  if(e.touches.length!==1){touchStart=null;e.preventDefault();return;}
+  cancelBoardTouch();
+  if(e.touches.length!==1){e.preventDefault();return;}
   const t=e.touches[0],p=boardTouchPoint(t);
-  if(p.c<0||p.c>=COLS||p.r<0||p.r>=ROWS){touchStart=null;return;}
-  touchStart={...p,r:Math.min(ROWS-2,p.r),id:t.identifier,moved:false};
-  touchCursor(p.c,p.r);
+  if(p.c<0||p.c>=COLS||p.r<0||p.r>=ROWS)return;
+  const empty=p.r<ROWS_VISIBLE&&!grid[p.r][p.c];
+  const g=touchStart={...p,r:Math.min(ROWS-2,p.r),id:t.identifier,moved:false,empty,holding:false,holdEligible:empty};
+  // A blank tap selects on release; a hold never moves the user's cursor.
+  if(empty)g.holdTimer=setTimeout(()=>holdRaise(g),HOLD_RAISE_MS);
+  else touchCursor(p.c,p.r);
   e.preventDefault();
 },{passive:false});
 boardCanvas.addEventListener('touchmove',e=>{
   if(gameState!=='playing'||!touchStart)return;
-  if(e.touches.length!==1||e.touches[0].identifier!==touchStart.id){touchStart=null;e.preventDefault();return;}
+  if(e.touches.length!==1||e.touches[0].identifier!==touchStart.id){cancelBoardTouch();e.preventDefault();return;}
   const p=boardTouchPoint(e.touches[0]), dx=p.x-touchStart.x, dy=p.y-touchStart.y;
-  if(!touchStart.moved && Math.max(Math.abs(dx),Math.abs(dy))>CELL*0.5){
+  const motion=Math.max(Math.abs(dx),Math.abs(dy));
+  if(motion>CELL*0.18){
+    touchStart.holdEligible=false;stopHoldTimer(touchStart);
+  }
+  if(!touchStart.moved && motion>CELL*0.5){
     touchStart.moved=true;
     // Lock the gesture at the first decisive motion; vertical/diagonal cancels it.
     if(Math.abs(dx)>Math.abs(dy)*1.25){
@@ -1511,8 +1541,11 @@ boardCanvas.addEventListener('touchmove',e=>{
   }
   e.preventDefault();
 },{passive:false});
-const cancelBoardTouch=()=>{touchStart=null;};
-boardCanvas.addEventListener('touchend',cancelBoardTouch,{passive:false});
+boardCanvas.addEventListener('touchend',e=>{
+  const g=touchStart;
+  if(g&&g.empty&&!g.moved&&gameState==='playing'&&g.r>=0&&g.r<ROWS_VISIBLE)touchCursor(g.c,g.r);
+  cancelBoardTouch();
+},{passive:false});
 boardCanvas.addEventListener('touchcancel',cancelBoardTouch,{passive:false});
 
 // ---------- Control buttons ----------
@@ -1530,7 +1563,7 @@ document.getElementById('controls').addEventListener('click',e=>{
 
 // ---------- Pause ----------
 function togglePause(){
-  touchStart=null;
+  cancelBoardTouch();
   if(gameState==='playing'){
     gameState='paused';
     document.getElementById('pauseScreen').classList.remove('hidden');
@@ -1555,7 +1588,7 @@ document.getElementById('extraPause').onclick=()=>{if(order && gameState==='play
 document.getElementById('nextStageBtn').onclick=()=>{ nextStage(); };
 document.getElementById('resumeBtn').onclick=togglePause;
 function backToTitle(){
-  ++ponStartGeneration;ponStartPending=false;ponRun=null;touchStart=null;
+  ++ponStartGeneration;ponStartPending=false;ponRun=null;cancelBoardTouch();
   gameState='title';order=null;tally=null;released=null;stopTimer=0;computeCellSize();updateHUD();checkTitle();
   hideAll();
   document.getElementById('titleScreen').classList.remove('hidden');
@@ -1568,7 +1601,7 @@ document.getElementById('allToTitleBtn').onclick=backToTitle;
 // ---------- Resize ----------
 let resizeTO;
 window.addEventListener('resize',()=>{
-  touchStart=null;
+  cancelBoardTouch();
   clearTimeout(resizeTO);
   resizeTO=setTimeout(()=>{ computeCellSize(); },120);
 });
