@@ -351,6 +351,7 @@ function computeCellSize(extraMode=!!order){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(grid && CELL!==previousCell){
     const ratio=CELL/previousCell;raiseOffset*=ratio;raiseSpeed*=ratio;
+    manualRaiseRemaining*=ratio;manualRaiseCredit*=ratio;
     for(const row of grid)for(const cell of row)if(cell&&cell.state===ST_FALL)cell.fallY*=ratio;
   }
 }
@@ -514,6 +515,8 @@ let lastTime;
 let particles = [];
 let pendingActiveChain; // flag set when a swap happens during/after fall to allow chain continuation
 let raiseLockTimer = 0; // small lock after manual raise
+let manualRaiseHeld=false, manualRaiseRemaining=0, manualRaiseCredit=0;
+const MANUAL_RAISE_ROWS_PER_SEC=3.2;
 
 function newCell(type){
   return {type, state:ST_IDLE, t:0,
@@ -598,14 +601,15 @@ async function beginPonEndless(){
   if(ponStartPending)return;startBGM();
   ponStartPending=true;const generation=++ponStartGeneration;
   let online,proof;
-  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs?v=stop2')]),new Promise(resolve=>setTimeout(()=>resolve([null,null]),2400))]);}}catch{}
+  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs?v=smooth3')]),new Promise(resolve=>setTimeout(()=>resolve([null,null]),2400))]);}}catch{}
   finally{if(generation===ponStartGeneration)ponStartPending=false;}
   if(generation!==ponStartGeneration)return;
   const random=online&&proof?.createPonRandom(online.seed);
   startGame('endless',1,random?{proof,random,ticket:online.ticket,expiry:online.expiry,ticks:0,acc:0,actions:[],invalid:false}:null);
 }
 function startGame(mode,first=1,ranked=null){
-  ++ponStartGeneration;ponStartPending=false;ponRun=ranked;cancelBoardTouch();
+  cancelBoardTouch();++ponStartGeneration;ponStartPending=false;ponRun=ranked;
+  manualRaiseHeld=false;manualRaiseRemaining=0;manualRaiseCredit=0;
   if(mode==='endless' || !mode && gameMode==='endless')computeCellSize();
   if(ponRun){needMatchCheck=false;pendingActiveChain=false; lastTime=0;}
   if(mode) gameMode=mode;
@@ -635,6 +639,7 @@ function startStage(s){
   stageTarget = 25 + (s-1)*10;
   stageRemain = stageTarget;
   raiseOffset=0; stopTimer=0; dangerTimer=0; chainCounter=0; particles=[]; raiseLockTimer=0;
+  manualRaiseHeld=false;manualRaiseRemaining=0;manualRaiseCredit=0;
   // reuse endless level-acceleration curve: stage -> speed
   raiseSpeed = baseRaiseSpeed() * (1 + (s-1)*0.32);
   if(s>STAGE_MAX){needMatchCheck=false;setupExtra(s);}else{order=null;tally=null;released=null;initGrid();}
@@ -644,14 +649,14 @@ function startStage(s){
 function baseRaiseSpeed(){ return CELL * 0.18; } // px/s baseline; scales with level
 
 function gameOver(){
-  cancelBoardTouch();
   gameState='over';
+  cancelBoardTouch();manualRaiseRemaining=0;
   if(score>high){ high=score; document.getElementById('newHigh').classList.remove('hidden'); }
   else document.getElementById('newHigh').classList.add('hidden');
   if(order)highExtra=high; else if(gameMode==='stage') highStage=high; else highEndless=high;
   document.getElementById('finalScore').textContent = score;
   document.getElementById('gameoverScreen').classList.remove('hidden');
-  try{window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:2,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);}catch(error){console.warn('Ranking result unavailable',error);}
+  try{window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:3,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);}catch(error){console.warn('Ranking result unavailable',error);}
   updateHUD();
   stopBGM();
   charNotify('gameover');
@@ -664,7 +669,7 @@ function countEmptyCells(){
   return n;
 }
 function stageClear(){
-  cancelBoardTouch();
+  cancelBoardTouch();manualRaiseRemaining=0;
   gameState='over'; // freeze the board (stops raising / input)
   const bonus = 500*stage + countEmptyCells()*5;
   score += bonus;
@@ -748,13 +753,32 @@ function trySwap(){
 
 // ---------- Manual raise ----------
 function manualRaise(){
-  if(gameState!=='playing') return;
-  recordPon(5);
-  if(isBusy()) return; // don't manual-raise during resolve
-  if(raiseLockTimer>0) return;
-  raiseOffset += CELL; // will be normalized in update -> commits a row
-  score += 1; // small bonus for manual raise
-  raiseLockTimer = 120;
+  if(gameState!=='playing')return;
+  recordPon(5);queueManualRaise();
+}
+function queueManualRaise(){
+  if(isBusy()||raiseLockTimer>0||topRowOccupied())return;
+  manualRaiseRemaining=Math.max(manualRaiseRemaining,CELL);
+  raiseLockTimer=120;
+}
+function setManualRaiseHeld(held){
+  if(held===manualRaiseHeld)return;
+  if(held&&gameState!=='playing')return;
+  recordPon(held?7:8);
+  manualRaiseHeld=held;
+  if(held)manualRaiseRemaining=0;
+}
+function stepManualRaise(dt){
+  if(topRowOccupied()){manualRaiseRemaining=0;return false;}
+  if(!manualRaiseHeld&&manualRaiseRemaining<=0)return false;
+  if(isBusy())return false;
+  const maxDelta=CELL*MANUAL_RAISE_ROWS_PER_SEC*dt/1000;
+  const delta=manualRaiseHeld?maxDelta:Math.min(maxDelta,manualRaiseRemaining);
+  if(!manualRaiseHeld)manualRaiseRemaining=Math.max(0,manualRaiseRemaining-delta);
+  raiseOffset+=delta;
+  manualRaiseCredit+=delta;
+  while(manualRaiseCredit+1e-9>=CELL){manualRaiseCredit=Math.max(0,manualRaiseCredit-CELL);score++;}
+  return delta>0;
 }
 
 // ---------- Busy check (any non-idle cell) ----------
@@ -983,8 +1007,9 @@ function update(dt){
   const stopped = stopTimer > 0;
   if(!resolving && stopped) stopTimer = Math.max(0, stopTimer - dt);
 
-  // Freeze automatic raising for the whole STOP, including its last frame.
-  if(!resolving && !stopped){
+  // Manual acceleration moves the same continuous board offset, not a whole row jump.
+  const manuallyRaising=stepManualRaise(dt);
+  if(!manuallyRaising && !resolving && !stopped){
     raiseOffset += raiseSpeed * dt/1000;
   }
   // commit a row when offset exceeds a cell
@@ -1475,25 +1500,20 @@ function tickKeyRepeat(dt){
 // The original default keeps fast immediate horizontal swaps; ambiguous or outward
 // gestures never swap in the opposite direction.
 let touchStart=null;
-const HOLD_RAISE_MS=450, HOLD_REPEAT_MS=280;
+const HOLD_RAISE_MS=450;
 function stopHoldTimer(g){
   if(g&&g.holdTimer!==undefined){clearTimeout(g.holdTimer);g.holdTimer=undefined;}
 }
 function cancelBoardTouch(){
-  stopHoldTimer(touchStart);touchStart=null;
+  stopHoldTimer(touchStart);touchStart=null;setManualRaiseHeld(false);
 }
 function holdRaise(g){
   g.holdTimer=undefined;
   if(touchStart!==g||gameState!=='playing'||!g.holdEligible)return;
   // Only a touch which began on an empty visible board cell can start raising.
-  if(!g.holding){
-    if(g.moved||g.r<0||g.r>=ROWS_VISIBLE||grid[g.r][g.c]){g.holdEligible=false;return;}
-    g.holding=true;g.moved=true;
-  }
-  // Don't add points or actions when the stack cannot actually rise.
-  if(topRowOccupied())return;
-  if(!isBusy()&&raiseLockTimer<=0&&raiseOffset<CELL)manualRaise();
-  if(touchStart===g&&g.holdEligible)g.holdTimer=setTimeout(()=>holdRaise(g),HOLD_REPEAT_MS);
+  if(g.moved||g.r<0||g.r>=ROWS_VISIBLE||grid[g.r][g.c]){g.holdEligible=false;return;}
+  g.holding=true;g.moved=true;
+  setManualRaiseHeld(true);
 }
 function boardTouchPoint(t){
   const rect=boardCanvas.getBoundingClientRect();
@@ -1526,7 +1546,7 @@ boardCanvas.addEventListener('touchmove',e=>{
   const p=boardTouchPoint(e.touches[0]), dx=p.x-touchStart.x, dy=p.y-touchStart.y;
   const motion=Math.max(Math.abs(dx),Math.abs(dy));
   if(motion>CELL*0.18){
-    touchStart.holdEligible=false;stopHoldTimer(touchStart);
+    touchStart.holdEligible=false;stopHoldTimer(touchStart);setManualRaiseHeld(false);
   }
   if(!touchStart.moved && motion>CELL*0.5){
     touchStart.moved=true;
@@ -1628,5 +1648,6 @@ requestAnimationFrame(loop);
 <script src="../rank-preview.js?v=ranking-2"></script>
 </body>
 </html>
+
 
 
