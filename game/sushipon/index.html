@@ -63,6 +63,9 @@ window.addEventListener('unhandledrejection', e=>{
     padding:4px 10px; box-shadow:0 3px 0 var(--wood-d); text-align:center; min-width:74px;}
   .hudbox .lbl{font-size:10px; color:var(--wood-d); font-weight:bold; letter-spacing:1px;}
   .hudbox .val{font-size:18px; font-weight:bold; line-height:1.1;}
+  #midBox.stop-active{border-color:#2e9565;background:#e4ffda;box-shadow:0 3px 0 #286846;color:#195d3c;}
+  #midBox.stop-active .lbl{color:#195d3c;}
+  #midBox.stop-active .val{font-variant-numeric:tabular-nums;}
 
   #boardframe{
     position:relative; background:linear-gradient(#7a5a36,#5a4226);
@@ -173,7 +176,7 @@ window.addEventListener('unhandledrejection', e=>{
     <div id="boardcol">
       <div id="hud">
         <div class="hudbox"><div class="lbl">SCORE</div><div class="val" id="scoreVal">0</div></div>
-        <div class="hudbox"><div class="lbl" id="midLbl">LEVEL</div><div class="val" id="midVal">1</div></div>
+        <div class="hudbox" id="midBox"><div class="lbl" id="midLbl">LEVEL</div><div class="val" id="midVal">1</div></div>
         <div class="hudbox" id="remainBox" style="display:none;"><div class="lbl" id="remainLabel">のこり</div><div class="val" id="remainVal">0</div></div>
         <div class="hudbox"><div class="lbl">HIGH</div><div class="val" id="highVal">0</div></div>
       </div>
@@ -310,6 +313,7 @@ const dangerFlash = document.getElementById('dangerFlash');
 const scoreVal = document.getElementById('scoreVal');
 const midVal   = document.getElementById('midVal');
 const midLbl   = document.getElementById('midLbl');
+const midBox   = document.getElementById('midBox');
 const remainBox= document.getElementById('remainBox');
 const remainVal= document.getElementById('remainVal');
 const highVal  = document.getElementById('highVal');
@@ -593,7 +597,7 @@ async function beginPonEndless(){
   if(ponStartPending)return;startBGM();
   ponStartPending=true;const generation=++ponStartGeneration;
   let online,proof;
-  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs')]),new Promise(resolve=>setTimeout(()=>resolve([null,null]),2400))]);}}catch{}
+  try{if(window.sushiOnline){[online,proof]=await Promise.race([Promise.all([window.sushiOnline.start('sushipon','endless'),import('../pon-proof.mjs?v=stop2')]),new Promise(resolve=>setTimeout(()=>resolve([null,null]),2400))]);}}catch{}
   finally{if(generation===ponStartGeneration)ponStartPending=false;}
   if(generation!==ponStartGeneration)return;
   const random=online&&proof?.createPonRandom(online.seed);
@@ -645,7 +649,7 @@ function gameOver(){
   if(order)highExtra=high; else if(gameMode==='stage') highStage=high; else highEndless=high;
   document.getElementById('finalScore').textContent = score;
   document.getElementById('gameoverScreen').classList.remove('hidden');
-  try{window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:1,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);}catch(error){console.warn('Ranking result unavailable',error);}
+  try{window.sushiRankResult?.('gameoverScreen',(order?'extra':gameMode),score,ponRun&&!ponRun.invalid?{ticket:ponRun.ticket,expiry:ponRun.expiry,replay:{v:2,ticks:ponRun.ticks,actions:ponRun.actions}}:undefined);}catch(error){console.warn('Ranking result unavailable',error);}
   updateHUD();
   stopBGM();
   charNotify('gameover');
@@ -970,12 +974,13 @@ function update(dt){
 
   if(order && !needMatchCheck && !isBusy() && remainingGoals()){stageClear();return;}
 
-  // STOP timer (pause raising during resolve)
+  // Reserve the full earned STOP for after the whole match/fall/chain resolves.
   const resolving = anyMatchingOrPopping() || anyFalling();
-  if(stopTimer>0) stopTimer -= dt;
+  const stopped = stopTimer > 0;
+  if(!resolving && stopped) stopTimer = Math.max(0, stopTimer - dt);
 
-  // Raising
-  if(!resolving && stopTimer<=0){
+  // Freeze automatic raising for the whole STOP, including its last frame.
+  if(!resolving && !stopped){
     raiseOffset += raiseSpeed * dt/1000;
   }
   // commit a row when offset exceeds a cell
@@ -989,7 +994,7 @@ function update(dt){
   }
 
   // danger / game over
-  handleDanger(dt, resolving);
+  handleDanger(dt, resolving || stopped);
 
   // particles
   stepParticles(dt);
@@ -1090,7 +1095,7 @@ function handleDanger(dt, resolving){
     dangerFlash.style.background = 'rgba(255,40,40,0)';
   }
 
-  if(dangerTimer>=grace){ gameOver(); }
+  if(!resolving && dangerTimer>=grace){ gameOver(); }
 }
 
 // ---------- Sound ----------
@@ -1382,6 +1387,12 @@ function updateHUD(){
     midVal.textContent=level;
     remainBox.style.display='none';
   }
+  const stopped=(gameState==='playing'||gameState==='paused') && stopTimer>0;
+  midBox.classList.toggle('stop-active',stopped);
+  if(stopped){
+    midLbl.textContent='STOP';
+    midVal.textContent=(Math.ceil(stopTimer/100)/10).toFixed(1)+'s';
+  }
 }
 
 // ---------- Main loop ----------
@@ -1400,6 +1411,7 @@ function loop(now){
     }else update(dt);
     updateHUD();
   }
+  if(gameState!=='playing'&&gameState!=='paused'&&midBox.classList.contains('stop-active')) updateHUD();
   render();
   // keep both characters celebrating while the all-clear screen is up
   if(gameState==='over' && !document.getElementById('allclearScreen').classList.contains('hidden')){
@@ -1537,7 +1549,7 @@ document.getElementById('nextStageBtn').onclick=()=>{ nextStage(); };
 document.getElementById('resumeBtn').onclick=togglePause;
 function backToTitle(){
   ++ponStartGeneration;ponStartPending=false;ponRun=null;
-  gameState='title';order=null;tally=null;released=null;computeCellSize();updateOrderHud();checkTitle();
+  gameState='title';order=null;tally=null;released=null;stopTimer=0;computeCellSize();updateHUD();checkTitle();
   hideAll();
   document.getElementById('titleScreen').classList.remove('hidden');
   startBGM();
@@ -1575,3 +1587,4 @@ requestAnimationFrame(loop);
 <script src="../rank-preview.js?v=ranking-2"></script>
 </body>
 </html>
+
